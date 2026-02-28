@@ -6,9 +6,7 @@ import {
   Play, 
   Pause, 
   RotateCcw, 
-  Zap,
-  ArrowLeft,
-  ArrowRight
+  Zap
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
@@ -76,10 +74,10 @@ export function ExecutionControls({
             <div className="h-4 w-px bg-border mx-1" />
             <Button 
               onClick={onRun}
-              className="bg-muted hover:bg-muted/80 text-foreground font-bold gap-2 px-6 h-10 rounded-xl transition-colors shadow-sm"
+              className="run-gradient text-white font-bold gap-2 px-6 h-10 rounded-xl transition-all hover:opacity-90 shadow-lg shadow-emerald-500/20 border-none"
             >
               <Play className="w-4 h-4 fill-current" />
-              RUN <span className="text-[10px] opacity-70">(Enter)</span>
+              RUN <span className="text-[10px] opacity-80">(Enter)</span>
             </Button>
           </div>
 
