@@ -37,9 +37,8 @@ export default function JsEventFlow() {
   const [code, setCode] = useState(DEFAULT_SNIPPET);
   const [trace, setTrace] = useState<RuntimeState[]>([]);
   const [currentStepIndex, setCurrentStepIndex] = useState(-1);
-  const [isExplainingStep, setIsExplainingStep] = useState(false);
+  const [stepExplanations, setStepExplanations] = useState<Record<number, string>>({});
   const [isExplainingFullCode, setIsExplainingFullCode] = useState(false);
-  const [stepExplanation, setStepExplanation] = useState<string | null>(null);
   const [fullCodeExplanation, setFullCodeExplanation] = useState<ExplainFullCodeOutput | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [theme, setTheme] = useState<'dark' | 'light' | 'system'>('dark');
@@ -51,13 +50,46 @@ export default function JsEventFlow() {
 
   const currentStep = trace[currentStepIndex] || null;
 
+  // Background generator for step explanations
+  const generateBatchExplanations = useCallback(async (newTrace: RuntimeState[], sourceCode: string) => {
+    let prevExp: string | undefined = undefined;
+    for (let i = 0; i < newTrace.length; i++) {
+      const step = newTrace[i];
+      try {
+        const result = await explainJsRuntimeStep({
+          codeSnippet: sourceCode,
+          currentLineNumber: step.lineNumber,
+          currentLineContent: step.lineContent,
+          callStackState: step.callStack.join(' -> ') || 'Empty',
+          webApiState: step.webApis.map(w => w.label).join(', ') || 'None',
+          taskQueueState: `[${step.taskQueue.join(', ')}]`,
+          microtaskQueueState: `[${step.microtaskQueue.join(', ')}]`,
+          eventLoopDescription: step.eventLoopStatus,
+          consoleOutput: step.console.join('\n'),
+          previousExplanation: prevExp
+        });
+        setStepExplanations(prev => ({ ...prev, [i]: result.explanation }));
+        prevExp = result.explanation;
+        
+        // Throttling to keep UI responsive and respect API limits
+        if (newTrace.length > 5) await new Promise(r => setTimeout(r, 100));
+      } catch (err) {
+        console.warn(`Failed to generate explanation for step ${i}`, err);
+        break; 
+      }
+    }
+  }, []);
+
   const handleRun = useCallback(() => {
     const newTrace = generateTrace(code);
     setTrace(newTrace);
     setCurrentStepIndex(0);
-    setStepExplanation(null);
+    setStepExplanations({});
     setIsAutoplaying(true);
-  }, [code]);
+    
+    // Start generating AI details for all steps in background
+    generateBatchExplanations(newTrace, code);
+  }, [code, generateBatchExplanations]);
 
   const handleNext = useCallback(() => {
     if (currentStepIndex < trace.length - 1) {
@@ -76,7 +108,7 @@ export default function JsEventFlow() {
   const handleReset = useCallback(() => {
     setTrace([]);
     setCurrentStepIndex(-1);
-    setStepExplanation(null);
+    setStepExplanations({});
     setIsAutoplaying(false);
   }, []);
 
@@ -90,30 +122,6 @@ export default function JsEventFlow() {
     }
     setIsAutoplaying(prev => !prev);
   }, [isAutoplaying, currentStepIndex, trace.length, handleRun]);
-
-  const handleExplainStep = async () => {
-    if (!currentStep) return;
-    setIsExplainingStep(true);
-    try {
-      const result = await explainJsRuntimeStep({
-        codeSnippet: code,
-        currentLineNumber: currentStep.lineNumber,
-        currentLineContent: currentStep.lineContent,
-        callStackState: currentStep.callStack.join(' -> ') || 'Empty',
-        webApiState: currentStep.webApis.map(w => w.label).join(', ') || 'None',
-        taskQueueState: `[${currentStep.taskQueue.join(', ')}]`,
-        microtaskQueueState: `[${currentStep.microtaskQueue.join(', ')}]`,
-        eventLoopDescription: currentStep.eventLoopStatus,
-        consoleOutput: currentStep.console.join('\n'),
-        previousExplanation: stepExplanation || undefined
-      });
-      setStepExplanation(result.explanation);
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setIsExplainingStep(false);
-    }
-  };
 
   const handleExplainFullCode = async () => {
     setIsModalOpen(true);
@@ -433,9 +441,9 @@ export default function JsEventFlow() {
               >
                 <div className="flex flex-col gap-4 h-full">
                   <div className="flex-1 overflow-y-auto pr-2 scrollbar-hide">
-                    {stepExplanation ? (
+                    {stepExplanations[currentStepIndex] ? (
                       <div className="text-[13px] text-foreground leading-relaxed animate-in fade-in duration-700 whitespace-pre-wrap font-medium">
-                        {stepExplanation}
+                        {stepExplanations[currentStepIndex]}
                       </div>
                     ) : (
                       <div className="text-sm text-muted-foreground/60 italic h-full flex flex-col items-center justify-center text-center px-4">
@@ -448,18 +456,6 @@ export default function JsEventFlow() {
                       </div>
                     )}
                   </div>
-                  {currentStep && !stepExplanation && (
-                    <Button 
-                      variant="ghost" 
-                      size="sm" 
-                      onClick={handleExplainStep} 
-                      disabled={isExplainingStep}
-                      className="self-start text-[11px] h-8 text-primary gap-1.5 hover:bg-primary/5 rounded-lg"
-                    >
-                      <Sparkles className={cn("w-3.5 h-3.5", isExplainingStep && "animate-pulse")} />
-                      {isExplainingStep ? 'Analyzing Step...' : 'Explain this step'}
-                    </Button>
-                  )}
                 </div>
               </VisualizerPanel>
             </div>
@@ -476,9 +472,7 @@ export default function JsEventFlow() {
         onReset={handleReset}
         onRun={handleRun}
         isExecuting={currentStepIndex !== -1}
-        onExplain={handleExplainStep}
         onExplainCode={handleExplainFullCode}
-        isExplaining={isExplainingStep}
         isAutoplaying={isAutoplaying}
         onToggleAutoplay={handleToggleAutoplay}
         playbackSpeed={playbackSpeed}

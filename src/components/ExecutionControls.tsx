@@ -6,8 +6,9 @@ import {
   Play, 
   Pause, 
   RotateCcw, 
-  Sparkles,
-  Zap
+  Zap,
+  ArrowLeft,
+  ArrowRight
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
@@ -26,9 +27,7 @@ interface ExecutionControlsProps {
   onReset: () => void;
   onRun: () => void;
   isExecuting: boolean;
-  onExplain: () => void;
   onExplainCode: () => void;
-  isExplaining?: boolean;
   isAutoplaying: boolean;
   onToggleAutoplay: () => void;
   playbackSpeed: number;
@@ -43,9 +42,7 @@ export function ExecutionControls({
   onReset,
   onRun,
   isExecuting,
-  onExplain,
   onExplainCode,
-  isExplaining,
   isAutoplaying,
   onToggleAutoplay,
   playbackSpeed,
@@ -65,7 +62,7 @@ export function ExecutionControls({
         </div>
         
         <div className="flex items-center justify-between gap-4">
-          {/* Left Actions */}
+          {/* Left Actions - Run on Left */}
           <div className="flex items-center gap-2">
             <Button 
               variant="outline" 
@@ -78,23 +75,11 @@ export function ExecutionControls({
             </Button>
             <div className="h-4 w-px bg-border mx-1" />
             <Button 
-              variant="secondary" 
-              size="sm"
-              onClick={onExplain}
-              disabled={isExplaining || !isExecuting}
-              className="gap-2 rounded-xl h-9 text-xs"
+              onClick={onRun}
+              className="bg-muted hover:bg-muted/80 text-foreground font-bold gap-2 px-6 h-10 rounded-xl transition-colors shadow-sm"
             >
-              <Sparkles className={cn("w-3.5 h-3.5", isExplaining && "animate-pulse")} />
-              Step Detail
-            </Button>
-            <Button 
-              variant="ghost" 
-              size="sm"
-              onClick={onExplainCode}
-              className="gap-2 rounded-xl h-9 text-xs text-primary"
-            >
-              <Zap className="w-3.5 h-3.5" />
-              AI Explain Code
+              <Play className="w-4 h-4 fill-current" />
+              RUN <span className="text-[10px] opacity-70">(Enter)</span>
             </Button>
           </div>
 
@@ -115,7 +100,7 @@ export function ExecutionControls({
               variant="outline"
               size="icon"
               onClick={onToggleAutoplay}
-              disabled={!isExecuting || currentStep >= totalSteps - 1}
+              disabled={!isExecuting || (totalSteps > 0 && currentStep >= totalSteps - 1)}
               className={cn(
                 "rounded-full w-10 h-10 border-2",
                 isAutoplaying ? "border-primary text-primary" : "border-muted"
@@ -128,7 +113,7 @@ export function ExecutionControls({
             <Button 
               variant="ghost" 
               size="icon" 
-              disabled={currentStep >= totalSteps - 1} 
+              disabled={totalSteps === 0 || currentStep >= totalSteps - 1} 
               onClick={onNext}
               className="rounded-xl h-9 w-9"
               title="Next (Right Arrow)"
@@ -137,10 +122,10 @@ export function ExecutionControls({
             </Button>
           </div>
 
-          {/* Right Speed & Run Controls */}
-          <div className="flex items-center gap-3">
-            <div className="flex flex-col items-end mr-2">
-              <span className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest mb-1">Speed</span>
+          {/* Right Speed & Primary AI Explain - Speed Label and Select Side-by-Side */}
+          <div className="flex items-center gap-4">
+            <div className="flex items-center gap-2 mr-2">
+              <span className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest whitespace-nowrap">Speed</span>
               <Select value={playbackSpeed.toString()} onValueChange={onSpeedChange}>
                 <SelectTrigger className="w-20 h-8 rounded-lg text-xs">
                   <SelectValue />
@@ -156,16 +141,16 @@ export function ExecutionControls({
             </div>
 
             <Button 
-              onClick={onRun}
+              onClick={onExplainCode}
               className="js-flow-gradient text-white font-bold gap-2 px-6 h-10 rounded-xl hover:opacity-90 transition-opacity shadow-lg shadow-primary/20"
             >
-              <Play className="w-4 h-4 fill-current" />
-              RUN <span className="text-[10px] opacity-70">(Enter)</span>
+              <Zap className="w-4 h-4 fill-current" />
+              AI Explain Code
             </Button>
           </div>
         </div>
 
-        {/* Keyboard Shortcuts Hint */}
+        {/* Keyboard Shortcuts Hint - Next and Previous listed separately */}
         <div className="flex items-center justify-center gap-6 pt-1">
           <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground uppercase tracking-wider">
             <kbd className="px-1.5 py-0.5 rounded bg-muted/50 border border-border/50 text-foreground font-sans">Enter</kbd> Run
@@ -174,7 +159,10 @@ export function ExecutionControls({
             <kbd className="px-1.5 py-0.5 rounded bg-muted/50 border border-border/50 text-foreground font-sans">Space</kbd> Pause/Play
           </div>
           <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground uppercase tracking-wider">
-            <kbd className="px-1.5 py-0.5 rounded bg-muted/50 border border-border/50 text-foreground font-sans">← →</kbd> Step
+            <kbd className="px-1.5 py-0.5 rounded bg-muted/50 border border-border/50 text-foreground font-sans">←</kbd> Previous
+          </div>
+          <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground uppercase tracking-wider">
+            <kbd className="px-1.5 py-0.5 rounded bg-muted/50 border border-border/50 text-foreground font-sans">→</kbd> Next
           </div>
           <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground uppercase tracking-wider">
             <kbd className="px-1.5 py-0.5 rounded bg-muted/50 border border-border/50 text-foreground font-sans">R</kbd> Reset
