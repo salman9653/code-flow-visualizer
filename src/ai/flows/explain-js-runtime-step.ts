@@ -33,7 +33,7 @@ export async function explainJsRuntimeStep(input: ExplainJsRuntimeStepInput): Pr
   return explainJsRuntimeStepFlow(input);
 }
 
-const prompt = ai.definePrompt({
+const runtimeStepPrompt = ai.definePrompt({
   name: 'explainJsRuntimeStepPrompt',
   input: { schema: ExplainJsRuntimeStepInputSchema },
   output: { schema: ExplainJsRuntimeStepOutputSchema },
@@ -90,7 +90,7 @@ const explainJsRuntimeStepFlow = ai.defineFlow(
     outputSchema: ExplainJsRuntimeStepOutputSchema,
   },
   async (input) => {
-    const { output } = await prompt(input);
+    const { output } = await runtimeStepPrompt(input);
     return output!;
   }
 );
