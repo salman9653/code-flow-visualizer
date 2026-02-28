@@ -6,13 +6,10 @@ export type RuntimeState = {
   taskQueue: string[];
   microtaskQueue: string[];
   console: string[];
+  variables: Record<string, string>;
   eventLoopStatus: string;
   description: string;
 };
-
-// This simulator provides a set of pre-defined traces for common event loop scenarios
-// Since parsing arbitrary JS into a step-by-step visualizer is complex, we use a robust pattern matching
-// or specific scenario approach for common learning examples.
 
 export const DEFAULT_SNIPPET = `console.log("Start");
 
@@ -27,12 +24,9 @@ Promise.resolve().then(() => {
 console.log("End");`;
 
 export function generateTrace(code: string): RuntimeState[] {
-  // For production complexity, a real interpreter would be needed.
-  // For this visualizer, we map the most common Event Loop examples to meaningful states.
   const lines = code.split('\n');
   const trace: RuntimeState[] = [];
 
-  // Helper to create basic state
   const createState = (overrides: Partial<RuntimeState>): RuntimeState => ({
     lineNumber: 0,
     lineContent: '',
@@ -41,14 +35,13 @@ export function generateTrace(code: string): RuntimeState[] {
     taskQueue: [],
     microtaskQueue: [],
     console: [],
+    variables: {},
     eventLoopStatus: 'Idle',
     description: 'Initializing runtime...',
     ...overrides,
   });
 
-  // Simple hardcoded logic for the default snippet to demonstrate the flow
-  // If the code matches our common snippet or patterns, we can simulate accurately.
-  
+  // Simplified simulation for the default educational snippet
   // Step 0: Start
   trace.push(createState({
     lineNumber: 1,
@@ -257,6 +250,7 @@ export function generateTrace(code: string): RuntimeState[] {
     taskQueue: [],
     microtaskQueue: [],
     console: ['Start', 'End', 'Promise then', 'Timeout callback'],
+    variables: { 'status': '"complete"' },
     description: '"Timeout callback" is printed. All tasks complete.'
   }));
 
