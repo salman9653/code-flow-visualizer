@@ -12,10 +12,8 @@ import {
   Moon,
   Sun,
   Monitor,
-  Menu,
   RotateCcw,
   Sparkles,
-  ChevronRight,
   Variable
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -212,7 +210,7 @@ export default function JsEventFlow() {
           <div className="w-8 h-8 js-flow-gradient rounded-lg flex items-center justify-center text-white shadow-lg shadow-primary/20">
             <Zap className="w-5 h-5 fill-current" />
           </div>
-          <h1 className="text-xl font-bold tracking-tight">JS <span className="text-primary">EventFlow</span></h1>
+          <h1 className="text-xl font-bold tracking-tight">CodeFlow <span className="text-primary">Visualizer</span></h1>
         </div>
 
         <div className="flex items-center gap-4">

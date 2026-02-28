@@ -2,7 +2,7 @@ import type {Metadata} from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'JS EventFlow - Visualize the Event Loop',
+  title: 'CodeFlow Visualizer - Visualize the JS Event Loop',
   description: 'A beautiful, interactive JavaScript code execution and event loop visualizer.',
 };
 
