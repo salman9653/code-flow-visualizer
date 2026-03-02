@@ -2,8 +2,8 @@ import type {Metadata} from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'CodeFlow Visualizer - Visualize the JS Event Loop',
-  description: 'A beautiful, interactive JavaScript code execution and event loop visualizer.',
+  title: 'CodeFlow Visualizer - Interactive Runtime & Event Loop Simulator',
+  description: 'A beautiful, interactive code execution visualizer. Explore the JavaScript event loop, Python async, Go goroutines, and more with real-time AI explanations.',
 };
 
 export default function RootLayout({
