@@ -153,7 +153,6 @@ export function ExecutionControls({
             >
               <Zap className="w-4 h-4 fill-current group-hover:animate-bounce" />
               AI EXPLAIN CODE
-              <span className="absolute -top-2 -right-2 bg-amber-500 text-[8px] px-1.5 py-0.5 rounded-full border border-black/10 shadow-lg animate-bounce">PRO</span>
             </Button>
           </div>
         </div>
