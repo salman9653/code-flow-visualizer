@@ -21,7 +21,7 @@ import { VisualizerPanel } from '@/components/VisualizerPanel';
 import { ExecutionControls } from '@/components/ExecutionControls';
 import { AiCodeExplanationModal } from '@/components/AiCodeExplanationModal';
 import { generateTrace, RuntimeState, DEFAULT_SNIPPET } from '@/lib/simulator';
-import { explainJsRuntimeStep } from '@/ai/flows/explain-js-runtime-step';
+import { explainTraceSteps } from '@/ai/flows/explain-trace-steps';
 import { explainFullCode, type ExplainFullCodeOutput } from '@/ai/flows/explain-full-code';
 import { cn } from '@/lib/utils';
 import { 
@@ -48,33 +48,31 @@ export default function JsEventFlow() {
 
   const currentStep = trace[currentStepIndex] || null;
 
-  // Background generator for step explanations
-  const generateBatchExplanations = useCallback(async (newTrace: RuntimeState[], sourceCode: string) => {
-    let prevExp: string | undefined = undefined;
-    for (let i = 0; i < newTrace.length; i++) {
-      const step = newTrace[i];
-      try {
-        const result = await explainJsRuntimeStep({
-          codeSnippet: sourceCode,
-          currentLineNumber: step.lineNumber,
-          currentLineContent: step.lineContent,
-          callStackState: step.callStack.join(' -> ') || 'Empty',
-          webApiState: step.webApis.map(w => w.label).join(', ') || 'None',
-          taskQueueState: `[${step.taskQueue.join(', ')}]`,
-          microtaskQueueState: `[${step.microtaskQueue.join(', ')}]`,
-          eventLoopDescription: step.eventLoopStatus,
-          consoleOutput: step.console.join('\n'),
-          previousExplanation: prevExp
-        });
-        setStepExplanations(prev => ({ ...prev, [i]: result.explanation }));
-        prevExp = result.explanation;
-        
-        // Throttling to keep UI responsive and respect API limits
-        if (newTrace.length > 5) await new Promise(r => setTimeout(r, 100));
-      } catch (err) {
-        console.warn(`Failed to generate explanation for step ${i}`, err);
-        break; 
-      }
+  // Single-request AI generator for all trace steps
+  const generateAllExplanations = useCallback(async (newTrace: RuntimeState[], sourceCode: string) => {
+    try {
+      const result = await explainTraceSteps({
+        codeSnippet: sourceCode,
+        trace: newTrace.map((step, idx) => ({
+          stepIndex: idx,
+          lineNumber: step.lineNumber,
+          lineContent: step.lineContent,
+          callStack: step.callStack,
+          webApis: step.webApis.map(w => w.label),
+          taskQueue: step.taskQueue,
+          microtaskQueue: step.microtaskQueue,
+          eventLoopStatus: step.eventLoopStatus,
+          console: step.console
+        }))
+      });
+      
+      const mappedExplanations: Record<number, string> = {};
+      result.explanations.forEach((exp, i) => {
+        mappedExplanations[i] = exp;
+      });
+      setStepExplanations(mappedExplanations);
+    } catch (err) {
+      console.warn(`Failed to generate batch explanations`, err);
     }
   }, []);
 
@@ -85,9 +83,9 @@ export default function JsEventFlow() {
     setStepExplanations({});
     setIsAutoplaying(true);
     
-    // Start generating AI details for all steps in background
-    generateBatchExplanations(newTrace, code);
-  }, [code, generateBatchExplanations]);
+    // Call the single AI request for all steps at once
+    generateAllExplanations(newTrace, code);
+  }, [code, generateAllExplanations]);
 
   const handleNext = useCallback(() => {
     if (currentStepIndex < trace.length - 1) {
@@ -357,7 +355,7 @@ export default function JsEventFlow() {
 
           {/* ROW 3: Step Explanation, Console Output */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 flex-1 min-h-0">
-            <VisualizerPanel title="Step Explanation" icon={<Info className="w-4 h-4" />} className="h-full">
+            <VisualizerPanel title="Step AI Explanation" icon={<Info className="w-4 h-4" />} className="h-full">
               <div className="text-[13px] text-foreground leading-relaxed whitespace-pre-wrap font-medium">
                 {stepExplanations[currentStepIndex] || currentStep?.description || (
                   <div className="flex flex-col items-center justify-center h-full opacity-30 italic">
