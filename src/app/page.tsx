@@ -1,6 +1,6 @@
 "use client";
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { 
   Zap, 
@@ -12,13 +12,28 @@ import {
   Sparkles,
   ArrowRight,
   CheckCircle2,
-  ChevronRight
+  Play
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 
 export default function LandingPage() {
+  const words = ["Runtime", "Execution", "Event Loop", "Logic", "Flow"];
+  const [wordIndex, setWordIndex] = useState(0);
+  const [isAnimating, setIsAnimating] = useState(false);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setIsAnimating(true);
+      setTimeout(() => {
+        setWordIndex((prev) => (prev + 1) % words.length);
+        setIsAnimating(false);
+      }, 500);
+    }, 3000);
+    return () => clearInterval(interval);
+  }, []);
+
   return (
     <div className="min-h-screen bg-background flex flex-col overflow-x-hidden">
       {/* Navigation */}
@@ -57,57 +72,73 @@ export default function LandingPage() {
           </div>
 
           <div className="container mx-auto px-6 text-center">
-            <Badge variant="outline" className="mb-6 py-1 px-4 border-primary/30 text-primary bg-primary/5 rounded-full animate-in fade-in slide-in-from-bottom-3 duration-700">
+            <Badge variant="outline" className="mb-6 py-1.5 px-4 border-primary/30 text-primary bg-primary/5 rounded-full animate-in fade-in slide-in-from-bottom-3 duration-700">
               <Sparkles className="w-3 h-3 mr-2" />
               Powered by Gemini 2.5 Flash
             </Badge>
             
-            <h1 className="text-5xl md:text-7xl font-extrabold tracking-tight mb-8 animate-in fade-in slide-in-from-bottom-4 duration-700 delay-100">
-              Visualize the <span className="text-transparent bg-clip-text js-flow-gradient">Runtime</span> <br />
+            <h1 className="text-5xl md:text-8xl font-black tracking-tighter mb-8 animate-in fade-in slide-in-from-bottom-4 duration-700 delay-100">
+              Visualize the <br />
+              <span className={cn(
+                "inline-block transition-all duration-500 transform",
+                isAnimating ? "opacity-0 -translate-y-4 scale-95" : "opacity-100 translate-y-0 scale-100",
+                "text-transparent bg-clip-text bg-gradient-to-r from-primary via-secondary to-primary bg-[length:200%_auto] animate-gradient-x"
+              )}>
+                {words[wordIndex]}
+              </span> <br />
               Like Never Before
             </h1>
             
-            <p className="max-w-2xl mx-auto text-xl text-muted-foreground mb-12 animate-in fade-in slide-in-from-bottom-5 duration-700 delay-200">
-              A high-performance programming runtime simulator designed to help developers visualize execution flows across multiple languages with real-time AI insights.
+            <p className="max-w-2xl mx-auto text-xl text-muted-foreground mb-12 animate-in fade-in slide-in-from-bottom-5 duration-700 delay-200 leading-relaxed">
+              A high-performance programming runtime simulator designed to help developers visualize complex execution flows across multiple languages with real-time AI insights.
             </p>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4 animate-in fade-in slide-in-from-bottom-6 duration-700 delay-300">
               <Link href="/visualizer">
-                <Button size="lg" className="h-14 px-10 text-lg font-bold js-flow-gradient text-white border-none shadow-2xl shadow-primary/40 hover:scale-105 transition-all group">
+                <Button size="lg" className="h-16 px-10 text-xl font-bold js-flow-gradient text-white border-none shadow-2xl shadow-primary/40 hover:scale-105 transition-all group rounded-2xl">
                   Open Visualizer
-                  <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                  <ArrowRight className="ml-2 w-6 h-6 group-hover:translate-x-1 transition-transform" />
                 </Button>
               </Link>
-              <Button size="lg" variant="outline" className="h-14 px-10 text-lg font-bold rounded-xl bg-background/50 backdrop-blur-sm border-border/50 hover:bg-muted/50 transition-all">
+              <Button size="lg" variant="outline" className="h-16 px-10 text-xl font-bold rounded-2xl bg-background/50 backdrop-blur-sm border-border/50 hover:bg-muted/50 transition-all">
                 View Source
               </Button>
             </div>
 
             {/* App Preview Mockup */}
-            <div className="mt-20 relative max-w-5xl mx-auto animate-in fade-in zoom-in-95 duration-1000 delay-500">
-              <div className="absolute -inset-1 bg-gradient-to-r from-primary/30 to-secondary/30 rounded-2xl blur-2xl opacity-50" />
-              <div className="relative bg-card border rounded-2xl shadow-2xl overflow-hidden aspect-video group">
-                <div className="h-8 bg-muted/50 flex items-center px-4 gap-1.5 border-b">
+            <div className="mt-24 relative max-w-6xl mx-auto animate-in fade-in zoom-in-95 duration-1000 delay-500">
+              <div className="absolute -inset-1 bg-gradient-to-r from-primary/30 to-secondary/30 rounded-[2rem] blur-2xl opacity-50" />
+              <div className="relative bg-card border rounded-[2rem] shadow-2xl overflow-hidden aspect-video group border-white/10">
+                <div className="h-10 bg-muted/50 flex items-center px-6 gap-1.5 border-b border-white/5">
                   <div className="w-3 h-3 rounded-full bg-destructive/50" />
                   <div className="w-3 h-3 rounded-full bg-amber-500/50" />
                   <div className="w-3 h-3 rounded-full bg-emerald-500/50" />
+                  <div className="ml-4 px-3 py-1 bg-background/50 rounded-md text-[10px] text-muted-foreground font-code">
+                    codeflow.visualizer/javascript/event-loop
+                  </div>
                 </div>
                 <div className="p-8 h-full flex gap-6 bg-background">
-                  <div className="w-1/3 bg-muted/20 rounded-xl animate-pulse" />
-                  <div className="flex-1 space-y-4">
-                    <div className="h-8 bg-muted/30 rounded-lg w-3/4 animate-pulse" />
-                    <div className="h-32 bg-primary/5 rounded-xl border border-primary/20 animate-pulse" />
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="h-20 bg-muted/20 rounded-xl animate-pulse" />
-                      <div className="h-20 bg-muted/20 rounded-xl animate-pulse" />
+                  <div className="w-1/3 bg-muted/10 rounded-2xl animate-pulse flex flex-col gap-4 p-4">
+                    <div className="h-4 bg-muted/20 rounded w-full" />
+                    <div className="h-4 bg-muted/20 rounded w-3/4" />
+                    <div className="h-4 bg-muted/20 rounded w-1/2" />
+                  </div>
+                  <div className="flex-1 space-y-6">
+                    <div className="h-10 bg-muted/20 rounded-xl w-3/4 animate-pulse" />
+                    <div className="h-48 bg-primary/5 rounded-2xl border border-primary/10 animate-pulse relative overflow-hidden">
+                      <div className="absolute inset-0 bg-gradient-to-t from-primary/10 to-transparent" />
+                    </div>
+                    <div className="grid grid-cols-2 gap-6">
+                      <div className="h-24 bg-muted/10 rounded-2xl animate-pulse" />
+                      <div className="h-24 bg-muted/10 rounded-2xl animate-pulse" />
                     </div>
                   </div>
                 </div>
                 {/* Play Button Overlay */}
-                <div className="absolute inset-0 flex items-center justify-center bg-background/20 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-opacity duration-500 cursor-pointer">
+                <div className="absolute inset-0 flex items-center justify-center bg-background/40 backdrop-blur-[4px] opacity-0 group-hover:opacity-100 transition-all duration-500 cursor-pointer">
                   <Link href="/visualizer">
-                    <div className="w-20 h-20 rounded-full js-flow-gradient flex items-center justify-center text-white shadow-2xl shadow-primary/50">
-                      <PlayIcon className="w-8 h-8 ml-1 fill-current" />
+                    <div className="w-24 h-24 rounded-full js-flow-gradient flex items-center justify-center text-white shadow-[0_0_50px_rgba(94,154,255,0.6)] scale-90 group-hover:scale-100 transition-transform">
+                      <Play className="w-10 h-10 ml-1 fill-current" />
                     </div>
                   </Link>
                 </div>
@@ -117,11 +148,11 @@ export default function LandingPage() {
         </section>
 
         {/* Features Grid */}
-        <section id="features" className="py-32 bg-muted/10 relative">
+        <section id="features" className="py-32 bg-muted/5 relative">
           <div className="container mx-auto px-6">
             <div className="text-center mb-20">
-              <h2 className="text-3xl md:text-5xl font-bold mb-6 tracking-tight">Built for Deep Learning</h2>
-              <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+              <h2 className="text-4xl md:text-6xl font-black mb-6 tracking-tight">Built for Deep Learning</h2>
+              <p className="text-muted-foreground text-xl max-w-2xl mx-auto leading-relaxed">
                 Everything you need to understand how your code actually runs on the machine.
               </p>
             </div>
@@ -171,12 +202,12 @@ export default function LandingPage() {
                   bg: "bg-primary/10"
                 }
               ].map((feature, i) => (
-                <div key={i} className="group p-8 bg-card border rounded-2xl hover:border-primary/50 hover:shadow-2xl hover:shadow-primary/10 transition-all duration-300">
-                  <div className={cn("w-12 h-12 rounded-xl flex items-center justify-center mb-6", feature.bg, feature.color)}>
-                    <feature.icon className="w-6 h-6" />
+                <div key={i} className="group p-8 bg-card border border-white/5 rounded-[2rem] hover:border-primary/50 hover:shadow-[0_0_40px_rgba(94,154,255,0.1)] transition-all duration-500">
+                  <div className={cn("w-14 h-14 rounded-2xl flex items-center justify-center mb-8", feature.bg, feature.color)}>
+                    <feature.icon className="w-7 h-7" />
                   </div>
-                  <h3 className="text-xl font-bold mb-3">{feature.title}</h3>
-                  <p className="text-muted-foreground leading-relaxed">
+                  <h3 className="text-2xl font-bold mb-4">{feature.title}</h3>
+                  <p className="text-muted-foreground text-lg leading-relaxed">
                     {feature.desc}
                   </p>
                 </div>
@@ -187,33 +218,33 @@ export default function LandingPage() {
 
         {/* CTA Section */}
         <section className="py-32 relative overflow-hidden">
-          <div className="absolute inset-0 js-flow-gradient opacity-10" />
+          <div className="absolute inset-0 js-flow-gradient opacity-[0.03]" />
           <div className="container mx-auto px-6 relative">
-            <div className="max-w-4xl mx-auto bg-card border border-primary/20 p-12 md:p-20 rounded-[3rem] text-center shadow-2xl relative overflow-hidden group">
-              <div className="absolute -top-24 -right-24 w-64 h-64 bg-primary/20 rounded-full blur-[100px] group-hover:bg-primary/30 transition-colors" />
-              <div className="absolute -bottom-24 -left-24 w-64 h-64 bg-secondary/20 rounded-full blur-[100px] group-hover:bg-secondary/30 transition-colors" />
+            <div className="max-w-5xl mx-auto bg-card border border-white/5 p-12 md:p-24 rounded-[4rem] text-center shadow-2xl relative overflow-hidden group">
+              <div className="absolute -top-32 -right-32 w-80 h-80 bg-primary/20 rounded-full blur-[120px] group-hover:bg-primary/30 transition-all duration-700" />
+              <div className="absolute -bottom-32 -left-32 w-80 h-80 bg-secondary/20 rounded-full blur-[120px] group-hover:bg-secondary/30 transition-all duration-700" />
               
-              <h2 className="text-4xl md:text-6xl font-black mb-8 tracking-tight">Ready to Master the <br />Runtime?</h2>
-              <p className="text-xl text-muted-foreground mb-12 max-w-2xl mx-auto">
+              <h2 className="text-5xl md:text-7xl font-black mb-8 tracking-tighter">Ready to Master <br />the Runtime?</h2>
+              <p className="text-2xl text-muted-foreground mb-12 max-w-3xl mx-auto leading-relaxed">
                 Join thousands of developers using CodeFlow Visualizer to debug and learn complex execution models.
               </p>
               
               <Link href="/visualizer">
-                <Button size="lg" className="h-16 px-12 text-xl font-bold js-flow-gradient text-white border-none shadow-2xl shadow-primary/40 hover:scale-105 transition-all group">
+                <Button size="lg" className="h-20 px-14 text-2xl font-black js-flow-gradient text-white border-none shadow-[0_0_50px_rgba(94,154,255,0.4)] hover:scale-105 transition-all group rounded-[2rem]">
                   Start Visualizing Now
-                  <ArrowRight className="ml-2 w-6 h-6 group-hover:translate-x-1 transition-transform" />
+                  <ArrowRight className="ml-3 w-8 h-8 group-hover:translate-x-2 transition-transform" />
                 </Button>
               </Link>
 
-              <div className="mt-12 flex flex-wrap justify-center gap-8 text-sm font-medium text-muted-foreground opacity-70">
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500" /> Free for Students
+              <div className="mt-16 flex flex-wrap justify-center gap-10 text-base font-bold text-muted-foreground/60 uppercase tracking-widest">
+                <div className="flex items-center gap-3">
+                  <CheckCircle2 className="w-5 h-5 text-emerald-500" /> Free for Students
                 </div>
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500" /> Open Source Core
+                <div className="flex items-center gap-3">
+                  <CheckCircle2 className="w-5 h-5 text-emerald-500" /> Open Source Core
                 </div>
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500" /> No Setup Required
+                <div className="flex items-center gap-3">
+                  <CheckCircle2 className="w-5 h-5 text-emerald-500" /> No Setup Required
                 </div>
               </div>
             </div>
@@ -221,51 +252,41 @@ export default function LandingPage() {
         </section>
       </main>
 
-      <footer className="border-t py-12 bg-muted/30">
-        <div className="container mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-8">
-          <div className="flex items-center gap-2">
-            <div className="w-6 h-6 js-flow-gradient rounded flex items-center justify-center text-white shadow-sm">
-              <Zap className="w-4 h-4 fill-current" />
+      <footer className="border-t py-20 bg-muted/10 border-white/5">
+        <div className="container mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-12">
+          <div className="flex flex-col gap-6">
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 js-flow-gradient rounded-lg flex items-center justify-center text-white shadow-sm">
+                <Zap className="w-5 h-5 fill-current" />
+              </div>
+              <span className="text-2xl font-bold tracking-tight">CodeFlow <span className="text-primary">Visualizer</span></span>
             </div>
-            <span className="text-lg font-bold tracking-tight">CodeFlow <span className="text-primary">Visualizer</span></span>
+            <p className="text-muted-foreground max-w-xs text-sm leading-relaxed">
+              The ultimate interactive runtime simulator for modern developers. Visualize, learn, and debug with AI.
+            </p>
           </div>
           
-          <div className="flex gap-12 text-sm text-muted-foreground">
-            <div className="flex flex-col gap-4">
-              <span className="font-bold text-foreground">Resources</span>
-              <a href="#" className="hover:text-primary">Documentation</a>
-              <a href="#" className="hover:text-primary">API Reference</a>
-              <a href="#" className="hover:text-primary">Examples</a>
+          <div className="flex gap-20 text-sm font-bold uppercase tracking-widest text-muted-foreground">
+            <div className="flex flex-col gap-6">
+              <span className="text-foreground">Resources</span>
+              <a href="#" className="hover:text-primary transition-colors">Documentation</a>
+              <a href="#" className="hover:text-primary transition-colors">API Reference</a>
+              <a href="#" className="hover:text-primary transition-colors">Examples</a>
             </div>
-            <div className="flex flex-col gap-4">
-              <span className="font-bold text-foreground">Community</span>
-              <a href="#" className="hover:text-primary">GitHub</a>
-              <a href="#" className="hover:text-primary">Discord</a>
-              <a href="#" className="hover:text-primary">Twitter</a>
+            <div className="flex flex-col gap-6">
+              <span className="text-foreground">Community</span>
+              <a href="#" className="hover:text-primary transition-colors">GitHub</a>
+              <a href="#" className="hover:text-primary transition-colors">Discord</a>
+              <a href="#" className="hover:text-primary transition-colors">Twitter</a>
             </div>
           </div>
 
-          <div className="text-sm text-muted-foreground">
-            © {new Date().getFullYear()} CodeFlow Visualizer. Built with ❤️ for developers.
+          <div className="text-sm font-medium text-muted-foreground/50 text-center md:text-right">
+            © {new Date().getFullYear()} CodeFlow Visualizer. <br />
+            Built with ❤️ for the developer community.
           </div>
         </div>
       </footer>
     </div>
-  );
-}
-
-function PlayIcon(props: React.SVGProps<SVGSVGElement>) {
-  return (
-    <svg 
-      viewBox="0 0 24 24" 
-      fill="none" 
-      stroke="currentColor" 
-      strokeWidth="2" 
-      strokeLinecap="round" 
-      strokeLinejoin="round" 
-      {...props}
-    >
-      <polygon points="5 3 19 12 5 21 5 3" />
-    </svg>
   );
 }
