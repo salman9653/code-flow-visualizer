@@ -12,7 +12,8 @@ import {
   Sparkles,
   ArrowRight,
   CheckCircle2,
-  Play
+  Play,
+  RotateCcw
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -117,23 +118,87 @@ export default function LandingPage() {
                     codeflow.visualizer/javascript/event-loop
                   </div>
                 </div>
-                <div className="p-8 h-full flex gap-6 bg-background">
-                  <div className="w-1/3 bg-muted/10 rounded-2xl animate-pulse flex flex-col gap-4 p-4">
-                    <div className="h-4 bg-muted/20 rounded w-full" />
-                    <div className="h-4 bg-muted/20 rounded w-3/4" />
-                    <div className="h-4 bg-muted/20 rounded w-1/2" />
-                  </div>
-                  <div className="flex-1 space-y-6">
-                    <div className="h-10 bg-muted/20 rounded-xl w-3/4 animate-pulse" />
-                    <div className="h-48 bg-primary/5 rounded-2xl border border-primary/10 animate-pulse relative overflow-hidden">
-                      <div className="absolute inset-0 bg-gradient-to-t from-primary/10 to-transparent" />
+                <div className="p-4 h-full flex gap-4 bg-background overflow-hidden">
+                  {/* Mock Editor */}
+                  <div className="w-1/3 bg-muted/10 rounded-xl border border-white/5 p-4 font-code text-[11px] leading-relaxed text-left flex flex-col gap-2">
+                    <div className="flex gap-2">
+                      <span className="text-purple-400">async</span>
+                      <span className="text-blue-400">function</span>
+                      <span className="text-yellow-400">fetchData</span>
+                      <span className="text-gray-400">() {"{"}</span>
                     </div>
-                    <div className="grid grid-cols-2 gap-6">
-                      <div className="h-24 bg-muted/10 rounded-2xl animate-pulse" />
-                      <div className="h-24 bg-muted/10 rounded-2xl animate-pulse" />
+                    <div className="pl-4 flex gap-2">
+                      <span className="text-purple-400">const</span>
+                      <span className="text-gray-400">res =</span>
+                      <span className="text-purple-400">await</span>
+                      <span className="text-green-400">Promise.resolve</span>
+                      <span className="text-gray-400">();</span>
+                    </div>
+                    <div className="pl-4 flex gap-2">
+                      <span className="text-blue-400">console</span>
+                      <span className="text-gray-400">.</span>
+                      <span className="text-yellow-400">log</span>
+                      <span className="text-gray-400">(</span>
+                      <span className="text-orange-400">"Done!"</span>
+                      <span className="text-gray-400">);</span>
+                    </div>
+                    <div className="flex text-gray-400">{"}"}</div>
+                    <div className="h-px bg-white/5 my-2" />
+                    <div className="flex gap-2">
+                      <span className="text-blue-400">setTimeout</span>
+                      <span className="text-gray-400">(() ={">"} ..., </span>
+                      <span className="text-red-400">1000</span>
+                      <span className="text-gray-400">);</span>
+                    </div>
+                    <div className="mt-auto h-20 bg-primary/5 rounded border border-primary/10 flex flex-col justify-center items-center gap-2">
+                      <Zap className="w-4 h-4 text-primary animate-pulse" />
+                      <span className="text-[8px] uppercase tracking-widest font-black opacity-40">Active Thread</span>
+                    </div>
+                  </div>
+
+                  {/* Mock Visualization panels */}
+                  <div className="flex-1 flex flex-col gap-4 overflow-hidden">
+                    {/* Top Row: Stack & Loop */}
+                    <div className="grid grid-cols-3 gap-4 shrink-0">
+                      <div className="h-28 bg-muted/10 rounded-xl border border-white/5 p-3 flex flex-col gap-2">
+                        <div className="text-[8px] uppercase font-bold opacity-30">Call Stack</div>
+                        <div className="bg-primary/20 text-primary border border-primary/30 rounded px-2 py-1 text-[9px] font-bold">main()</div>
+                        <div className="bg-primary/10 text-primary/60 border border-primary/20 rounded px-2 py-1 text-[9px] font-bold">fetchData()</div>
+                      </div>
+                      <div className="h-28 bg-muted/10 rounded-xl border border-white/5 p-3 flex flex-col items-center justify-center gap-2">
+                        <RotateCcw className="w-6 h-6 text-primary animate-spin-slow" />
+                        <div className="text-[8px] uppercase font-bold opacity-30">Event Loop</div>
+                        <div className="px-2 py-0.5 bg-primary/10 text-primary text-[7px] rounded-full font-bold">POLLING</div>
+                      </div>
+                      <div className="h-28 bg-muted/10 rounded-xl border border-white/5 p-3 flex flex-col gap-2 overflow-hidden">
+                        <div className="text-[8px] uppercase font-bold opacity-30">Variables</div>
+                        <div className="flex justify-between text-[8px] font-code">
+                          <span className="text-secondary">state</span>
+                          <span className="text-emerald-400">"IDLE"</span>
+                        </div>
+                        <div className="flex justify-between text-[8px] font-code">
+                          <span className="text-secondary">count</span>
+                          <span className="text-emerald-400">42</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Middle: Large Visualizer Area */}
+                    <div className="flex-1 bg-muted/5 rounded-2xl border border-white/5 relative overflow-hidden p-6 flex items-center justify-center">
+                      <div className="absolute inset-0 bg-gradient-to-b from-primary/5 to-transparent" />
+                      <div className="relative flex flex-col items-center gap-4 text-center">
+                        <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center text-primary shadow-2xl shadow-primary/20">
+                          <Cpu className="w-8 h-8" />
+                        </div>
+                        <div className="space-y-1">
+                          <div className="text-sm font-bold">Simulation Runtime Engine</div>
+                          <div className="text-[10px] text-muted-foreground">Ready to process execution trace...</div>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
+
                 {/* Play Button Overlay */}
                 <div className="absolute inset-0 flex items-center justify-center bg-background/40 backdrop-blur-[4px] opacity-0 group-hover:opacity-100 transition-all duration-500 cursor-pointer">
                   <Link href="/visualizer">
