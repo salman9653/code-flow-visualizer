@@ -1,451 +1,271 @@
 "use client";
 
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React from 'react';
+import Link from 'next/link';
 import { 
+  Zap, 
+  Code2, 
   Layers, 
   Globe, 
-  ListOrdered, 
-  Zap, 
   Terminal, 
-  Code2, 
-  Info,
-  Moon,
-  Sun,
-  Monitor,
-  RotateCcw,
-  Variable,
-  ChevronDown
+  Cpu, 
+  Sparkles,
+  ArrowRight,
+  CheckCircle2,
+  ChevronRight
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { VisualizerPanel } from '@/components/VisualizerPanel';
-import { ExecutionControls } from '@/components/ExecutionControls';
-import { AiCodeExplanationModal } from '@/components/AiCodeExplanationModal';
-import { generateTrace, RuntimeState, DEFAULT_SNIPPETS, Language } from '@/lib/simulator';
-import { explainTraceSteps } from '@/ai/flows/explain-trace-steps';
-import { explainFullCode, type ExplainFullCodeOutput } from '@/ai/flows/explain-full-code';
 import { cn } from '@/lib/utils';
-import { 
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger 
-} from '@/components/ui/dropdown-menu';
 
-export default function JsEventFlow() {
-  const [language, setLanguage] = useState<Language>('javascript');
-  const [code, setCode] = useState(DEFAULT_SNIPPETS.javascript);
-  const [trace, setTrace] = useState<RuntimeState[]>([]);
-  const [currentStepIndex, setCurrentStepIndex] = useState(-1);
-  const [stepExplanations, setStepExplanations] = useState<Record<number, string>>({});
-  const [isExplainingFullCode, setIsExplainingFullCode] = useState(false);
-  const [fullCodeExplanation, setFullCodeExplanation] = useState<ExplainFullCodeOutput | null>(null);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [theme, setTheme] = useState<'dark' | 'light' | 'system'>('dark');
-  
-  // Autoplay state
-  const [isAutoplaying, setIsAutoplaying] = useState(false);
-  const [playbackSpeed, setPlaybackSpeed] = useState(1);
-  const autoplayTimerRef = useRef<NodeJS.Timeout | null>(null);
-
-  const currentStep = trace[currentStepIndex] || null;
-
-  // Single-request AI generator for all trace steps
-  const generateAllExplanations = useCallback(async (newTrace: RuntimeState[], sourceCode: string, lang: Language) => {
-    try {
-      const result = await explainTraceSteps({
-        codeSnippet: `[Language: ${lang}]\n${sourceCode}`,
-        trace: newTrace.map((step, idx) => ({
-          stepIndex: idx,
-          lineNumber: step.lineNumber,
-          lineContent: step.lineContent,
-          callStack: step.callStack,
-          webApis: step.webApis.map(w => w.label),
-          taskQueue: step.taskQueue,
-          microtaskQueue: step.microtaskQueue,
-          eventLoopStatus: step.eventLoopStatus,
-          console: step.console
-        }))
-      });
-      
-      const mappedExplanations: Record<number, string> = {};
-      result.explanations.forEach((exp, i) => {
-        mappedExplanations[i] = exp;
-      });
-      setStepExplanations(mappedExplanations);
-    } catch (err) {
-      console.warn(`Failed to generate batch explanations`, err);
-    }
-  }, []);
-
-  const handleRun = useCallback(() => {
-    const newTrace = generateTrace(code, language);
-    setTrace(newTrace);
-    setCurrentStepIndex(0);
-    setStepExplanations({});
-    setIsAutoplaying(true);
-    
-    // Call the single AI request for all steps at once
-    generateAllExplanations(newTrace, code, language);
-  }, [code, language, generateAllExplanations]);
-
-  const handleNext = useCallback(() => {
-    if (currentStepIndex < trace.length - 1) {
-      setCurrentStepIndex(prev => prev + 1);
-    } else {
-      setIsAutoplaying(false);
-    }
-  }, [currentStepIndex, trace.length]);
-
-  const handlePrev = useCallback(() => {
-    if (currentStepIndex > 0) {
-      setCurrentStepIndex(prev => prev - 1);
-    }
-  }, [currentStepIndex]);
-
-  const handleReset = useCallback(() => {
-    setTrace([]);
-    setCurrentStepIndex(-1);
-    setStepExplanations({});
-    setIsAutoplaying(false);
-  }, []);
-
-  const handleToggleAutoplay = useCallback(() => {
-    if (trace.length === 0) {
-      handleRun();
-      return;
-    }
-    if (currentStepIndex >= trace.length - 1) {
-      setCurrentStepIndex(0);
-    }
-    setIsAutoplaying(prev => !prev);
-  }, [isAutoplaying, currentStepIndex, trace.length, handleRun]);
-
-  const handleExplainFullCode = async () => {
-    setIsModalOpen(true);
-    if (fullCodeExplanation) return;
-    setIsExplainingFullCode(true);
-    try {
-      const result = await explainFullCode({ 
-        codeSnippet: `[Language: ${language}]\n${code}` 
-      });
-      setFullCodeExplanation(result);
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setIsExplainingFullCode(false);
-    }
-  };
-
-  const handleLanguageChange = (newLang: Language) => {
-    setLanguage(newLang);
-    setCode(DEFAULT_SNIPPETS[newLang]);
-    handleReset();
-    setFullCodeExplanation(null);
-  };
-
-  // Autoplay logic
-  useEffect(() => {
-    if (isAutoplaying) {
-      autoplayTimerRef.current = setInterval(() => {
-        handleNext();
-      }, playbackSpeed * 1000);
-    } else if (autoplayTimerRef.current) {
-      clearInterval(autoplayTimerRef.current);
-    }
-    return () => {
-      if (autoplayTimerRef.current) clearInterval(autoplayTimerRef.current);
-    };
-  }, [isAutoplaying, playbackSpeed, handleNext]);
-
-  // Keyboard Shortcuts
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (document.activeElement?.tagName === 'TEXTAREA') {
-        if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
-          handleRun();
-        }
-        return;
-      }
-
-      switch (e.key) {
-        case 'Enter':
-          e.preventDefault();
-          handleRun();
-          break;
-        case ' ':
-          e.preventDefault();
-          handleToggleAutoplay();
-          break;
-        case 'ArrowRight':
-          e.preventDefault();
-          handleNext();
-          break;
-        case 'ArrowLeft':
-          e.preventDefault();
-          handlePrev();
-          break;
-        case 'r':
-        case 'R':
-          e.preventDefault();
-          handleReset();
-          break;
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [handleRun, handleToggleAutoplay, handleNext, handlePrev, handleReset]);
-
-  // Sync theme
-  useEffect(() => {
-    const root = window.document.documentElement;
-    if (theme === 'dark') {
-      root.classList.add('dark');
-    } else if (theme === 'light') {
-      root.classList.remove('dark');
-    } else {
-      const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      root.classList.toggle('dark', systemDark);
-    }
-  }, [theme]);
-
-  const LANGUAGES: { id: Language; label: string }[] = [
-    { id: 'javascript', label: 'JavaScript' },
-    { id: 'typescript', label: 'TypeScript' },
-    { id: 'python', label: 'Python' },
-    { id: 'java', label: 'Java' },
-    { id: 'cpp', label: 'C++' },
-    { id: 'go', label: 'Go' },
-  ];
-
+export default function LandingPage() {
   return (
-    <div className="h-screen bg-background flex flex-col overflow-hidden">
-      {/* Header */}
-      <header className="border-b px-6 py-3 flex items-center justify-between z-40 bg-background/80 backdrop-blur-md shrink-0">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 js-flow-gradient rounded-lg flex items-center justify-center text-white shadow-lg shadow-primary/20">
-            <Zap className="w-5 h-5 fill-current" />
-          </div>
-          <h1 className="text-xl font-bold tracking-tight">CodeFlow <span className="text-primary">Visualizer</span></h1>
-        </div>
-
-        <div className="flex items-center gap-4">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="rounded-full">
-                {theme === 'dark' ? <Moon className="w-5 h-5" /> : theme === 'light' ? <Sun className="w-5 h-5" /> : <Monitor className="w-5 h-5" />}
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem onClick={() => setTheme('light')}>Light</DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setTheme('dark')}>Dark</DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setTheme('system')}>System</DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-      </header>
-
-      <main className="flex-1 container max-w-[1800px] mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 overflow-hidden">
-        
-        {/* LEFT COLUMN: Full Height Code Editor */}
-        <div className="lg:col-span-4 h-full flex flex-col overflow-hidden">
-          <VisualizerPanel 
-            title="Code Editor" 
-            icon={<Code2 className="w-4 h-4" />} 
-            className="flex-1"
-            headerExtra={
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="outline" size="sm" className="h-7 text-[10px] font-bold gap-2 bg-background/50 border-border/50">
-                    {language.toUpperCase()}
-                    <ChevronDown className="w-3 h-3 opacity-50" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  {LANGUAGES.map((lang) => (
-                    <DropdownMenuItem key={lang.id} onClick={() => handleLanguageChange(lang.id)}>
-                      {lang.label}
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
-            }
-          >
-            <div className="relative h-full flex flex-col font-code overflow-hidden">
-              <div className="absolute left-0 top-0 bottom-0 w-10 flex flex-col items-center pt-3 text-muted-foreground/30 border-r text-[11px] bg-muted/10">
-                {code.split('\n').map((_, i) => (
-                  <div key={i} className={cn("leading-6 h-6 flex items-center", currentStep?.lineNumber === i + 1 && "text-primary font-bold")}>
-                    {i + 1}
-                  </div>
-                ))}
-              </div>
-              <textarea
-                className="w-full h-full bg-transparent border-none focus:ring-0 pl-14 pt-3 leading-6 resize-none scrollbar-hide text-[13px] outline-none font-medium"
-                spellCheck={false}
-                value={code}
-                onChange={(e) => {
-                  setCode(e.target.value);
-                  setFullCodeExplanation(null);
-                }}
-              />
-              {currentStep && currentStep.lineNumber > 0 && (
-                <div 
-                  className="absolute left-0 right-0 bg-primary/10 border-l-2 border-primary pointer-events-none transition-all duration-200"
-                  style={{ 
-                    top: `${(currentStep.lineNumber - 1) * 24 + 12}px`,
-                    height: '24px' 
-                  }}
-                >
-                  <div className="absolute left-10 top-1.5 w-2 h-3 bg-primary rounded-r-full shadow-lg shadow-primary/50" />
-                </div>
-              )}
+    <div className="min-h-screen bg-background flex flex-col overflow-x-hidden">
+      {/* Navigation */}
+      <nav className="border-b bg-background/50 backdrop-blur-xl sticky top-0 z-50">
+        <div className="container mx-auto px-6 h-16 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 js-flow-gradient rounded-lg flex items-center justify-center text-white shadow-lg shadow-primary/20">
+              <Zap className="w-5 h-5 fill-current" />
             </div>
-          </VisualizerPanel>
+            <span className="text-xl font-bold tracking-tight">CodeFlow <span className="text-primary">Visualizer</span></span>
+          </div>
+          <div className="hidden md:flex items-center gap-8 text-sm font-medium text-muted-foreground">
+            <a href="#features" className="hover:text-primary transition-colors">Features</a>
+            <a href="#languages" className="hover:text-primary transition-colors">Languages</a>
+            <Link href="/visualizer">
+              <Button variant="ghost" size="sm" className="gap-2">
+                Sign In
+              </Button>
+            </Link>
+            <Link href="/visualizer">
+              <Button size="sm" className="js-flow-gradient text-white border-none shadow-lg shadow-primary/20">
+                Launch App
+              </Button>
+            </Link>
+          </div>
         </div>
+      </nav>
 
-        {/* RIGHT COLUMN: 3-Row Grid that fills height */}
-        <div className="lg:col-span-8 flex flex-col gap-6 h-full overflow-hidden">
-          
-          {/* ROW 1: Call Stack, Event Loop, Global Variables */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 flex-1 min-h-0">
-            <VisualizerPanel title="Call Stack" icon={<Layers className="w-4 h-4" />} badge="LIFO" className="h-full">
-              <div className="flex flex-col-reverse gap-2 h-full justify-end">
-                {currentStep?.callStack.map((frame, i) => (
-                  <div key={i} className="bg-primary/5 border border-primary/20 text-primary px-4 py-2.5 rounded-xl text-sm font-bold flex items-center justify-between animate-in slide-in-from-bottom-2 duration-300">
-                    {frame}
-                  </div>
-                ))}
-                {(!currentStep || currentStep.callStack.length === 0) && (
-                  <div className="flex-1 flex flex-col items-center justify-center text-muted-foreground/30 text-xs border-2 border-dashed rounded-xl border-muted/20">Stack Empty</div>
-                )}
-              </div>
-            </VisualizerPanel>
+      <main className="flex-1">
+        {/* Hero Section */}
+        <section className="relative pt-20 pb-32 overflow-hidden">
+          {/* Background Blobs */}
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full -z-10 opacity-30 pointer-events-none">
+            <div className="absolute top-20 left-1/4 w-96 h-96 bg-primary/20 rounded-full blur-[120px] animate-pulse" />
+            <div className="absolute top-40 right-1/4 w-96 h-96 bg-secondary/20 rounded-full blur-[120px] animate-pulse delay-700" />
+          </div>
 
-            <VisualizerPanel title={language === 'go' ? 'Scheduler' : 'Event Loop'} icon={<RotateCcw className="w-4 h-4" />} className="h-full">
-              <div className="h-full flex flex-col items-center justify-center">
-                <div className="relative w-20 h-20 mb-4">
-                  <div className={cn("absolute inset-0 border-4 border-dashed rounded-full border-primary/20", currentStep?.eventLoopStatus !== 'Idle' && "animate-spin-slow")} />
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <RotateCcw className={cn("w-6 h-6 text-primary transition-all duration-500", currentStep?.eventLoopStatus !== 'Idle' ? "opacity-100 scale-110" : "opacity-20")} />
+          <div className="container mx-auto px-6 text-center">
+            <Badge variant="outline" className="mb-6 py-1 px-4 border-primary/30 text-primary bg-primary/5 rounded-full animate-in fade-in slide-in-from-bottom-3 duration-700">
+              <Sparkles className="w-3 h-3 mr-2" />
+              Powered by Gemini 2.5 Flash
+            </Badge>
+            
+            <h1 className="text-5xl md:text-7xl font-extrabold tracking-tight mb-8 animate-in fade-in slide-in-from-bottom-4 duration-700 delay-100">
+              Visualize the <span className="text-transparent bg-clip-text js-flow-gradient">Runtime</span> <br />
+              Like Never Before
+            </h1>
+            
+            <p className="max-w-2xl mx-auto text-xl text-muted-foreground mb-12 animate-in fade-in slide-in-from-bottom-5 duration-700 delay-200">
+              A high-performance programming runtime simulator designed to help developers visualize execution flows across multiple languages with real-time AI insights.
+            </p>
+
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 animate-in fade-in slide-in-from-bottom-6 duration-700 delay-300">
+              <Link href="/visualizer">
+                <Button size="lg" className="h-14 px-10 text-lg font-bold js-flow-gradient text-white border-none shadow-2xl shadow-primary/40 hover:scale-105 transition-all group">
+                  Open Visualizer
+                  <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                </Button>
+              </Link>
+              <Button size="lg" variant="outline" className="h-14 px-10 text-lg font-bold rounded-xl bg-background/50 backdrop-blur-sm border-border/50 hover:bg-muted/50 transition-all">
+                View Source
+              </Button>
+            </div>
+
+            {/* App Preview Mockup */}
+            <div className="mt-20 relative max-w-5xl mx-auto animate-in fade-in zoom-in-95 duration-1000 delay-500">
+              <div className="absolute -inset-1 bg-gradient-to-r from-primary/30 to-secondary/30 rounded-2xl blur-2xl opacity-50" />
+              <div className="relative bg-card border rounded-2xl shadow-2xl overflow-hidden aspect-video group">
+                <div className="h-8 bg-muted/50 flex items-center px-4 gap-1.5 border-b">
+                  <div className="w-3 h-3 rounded-full bg-destructive/50" />
+                  <div className="w-3 h-3 rounded-full bg-amber-500/50" />
+                  <div className="w-3 h-3 rounded-full bg-emerald-500/50" />
+                </div>
+                <div className="p-8 h-full flex gap-6 bg-background">
+                  <div className="w-1/3 bg-muted/20 rounded-xl animate-pulse" />
+                  <div className="flex-1 space-y-4">
+                    <div className="h-8 bg-muted/30 rounded-lg w-3/4 animate-pulse" />
+                    <div className="h-32 bg-primary/5 rounded-xl border border-primary/20 animate-pulse" />
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="h-20 bg-muted/20 rounded-xl animate-pulse" />
+                      <div className="h-20 bg-muted/20 rounded-xl animate-pulse" />
+                    </div>
                   </div>
                 </div>
-                <Badge variant="outline" className="text-[10px] font-bold text-primary uppercase bg-primary/5">
-                  {currentStep?.eventLoopStatus || 'Standby'}
-                </Badge>
-              </div>
-            </VisualizerPanel>
-
-            <VisualizerPanel title="Global Variables" icon={<Variable className="w-4 h-4" />} className="h-full">
-              <div className="space-y-2">
-                {currentStep && Object.entries(currentStep.variables).map(([key, val]) => (
-                  <div key={key} className="flex items-center justify-between p-2 bg-muted/20 rounded-lg border border-border/50 font-code text-xs">
-                    <span className="text-secondary font-bold">{key}</span>
-                    <span className="text-emerald-400">{val}</span>
-                  </div>
-                ))}
-                {(!currentStep || Object.keys(currentStep.variables).length === 0) && (
-                  <div className="h-full flex items-center justify-center text-muted-foreground/30 text-xs italic">No variables in scope</div>
-                )}
-              </div>
-            </VisualizerPanel>
-          </div>
-
-          {/* ROW 2: Web APIs, Task Queue, Microtask Queue */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 flex-1 min-h-0">
-            <VisualizerPanel title={language === 'go' ? 'Goroutines' : 'Web APIs'} icon={<Globe className="w-4 h-4" />} badge={language === 'go' ? 'Concurrent' : 'Browser'} className="h-full">
-              <div className="flex flex-col gap-2">
-                {currentStep?.webApis.map((api) => (
-                  <div key={api.id} className="bg-secondary/5 border border-secondary/20 text-secondary px-4 py-2 rounded-xl text-xs font-bold flex items-center justify-between">
-                    <span>{api.label}</span>
-                    <div className="w-2 h-2 rounded-full bg-secondary animate-pulse" />
-                  </div>
-                ))}
-                {(!currentStep || currentStep.webApis.length === 0) && (
-                  <div className="h-full flex items-center justify-center text-muted-foreground/30 text-xs italic">Idle</div>
-                )}
-              </div>
-            </VisualizerPanel>
-
-            <VisualizerPanel title={language === 'go' ? 'Run Queue' : 'Task Queue'} icon={<ListOrdered className="w-4 h-4 text-purple-500" />} badge={language === 'go' ? 'GRQ' : 'Macrotask'} className="h-full">
-              <div className="flex flex-col gap-2">
-                {currentStep?.taskQueue.map((task, i) => (
-                  <div key={i} className="bg-purple-500/5 border border-purple-500/20 text-purple-500 px-3 py-2 rounded-lg text-[11px] font-bold">
-                    {task}
-                  </div>
-                ))}
-                {(!currentStep || currentStep.taskQueue.length === 0) && (
-                  <div className="h-full flex items-center justify-center text-muted-foreground/30 text-xs italic">Empty</div>
-                )}
-              </div>
-            </VisualizerPanel>
-
-            <VisualizerPanel title="Microtask Queue" icon={<Zap className="w-4 h-4 text-amber-500" />} badge="Priority" className="h-full">
-              <div className="flex flex-col gap-2">
-                {currentStep?.microtaskQueue.map((task, i) => (
-                  <div key={i} className="bg-amber-500/5 border border-amber-500/20 text-amber-500 px-3 py-2 rounded-lg text-[11px] font-bold">
-                    {task}
-                  </div>
-                ))}
-                {(!currentStep || currentStep.microtaskQueue.length === 0) && (
-                  <div className="h-full flex items-center justify-center text-muted-foreground/30 text-xs italic">Empty</div>
-                )}
-              </div>
-            </VisualizerPanel>
-          </div>
-
-          {/* ROW 3: Step AI Explanation, Console Output */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 flex-1 min-h-0">
-            <VisualizerPanel title="Step AI Explanation" icon={<Info className="w-4 h-4" />} className="h-full">
-              <div className="text-[13px] text-foreground leading-relaxed whitespace-pre-wrap font-medium">
-                {stepExplanations[currentStepIndex] || currentStep?.description || (
-                  <div className="flex flex-col items-center justify-center h-full opacity-30 italic">
-                    <Zap className="w-8 h-8 mb-2" />
-                    Details appear here
-                  </div>
-                )}
-              </div>
-            </VisualizerPanel>
-
-            <VisualizerPanel title="Console Output" icon={<Terminal className="w-4 h-4" />} className="h-full">
-              <div className="space-y-1 font-code text-xs text-emerald-400">
-                {currentStep ? (
-                  currentStep.console.map((log, i) => (
-                    <div key={i} className="flex gap-2 items-center">
-                      <span className="opacity-40">{'>'}</span> {log}
+                {/* Play Button Overlay */}
+                <div className="absolute inset-0 flex items-center justify-center bg-background/20 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-opacity duration-500 cursor-pointer">
+                  <Link href="/visualizer">
+                    <div className="w-20 h-20 rounded-full js-flow-gradient flex items-center justify-center text-white shadow-2xl shadow-primary/50">
+                      <PlayIcon className="w-8 h-8 ml-1 fill-current" />
                     </div>
-                  ))
-                ) : (
-                  <div className="h-full flex items-center justify-center text-muted-foreground/50 italic">Execute code to see output...</div>
-                )}
+                  </Link>
+                </div>
               </div>
-            </VisualizerPanel>
+            </div>
           </div>
-        </div>
+        </section>
+
+        {/* Features Grid */}
+        <section id="features" className="py-32 bg-muted/10 relative">
+          <div className="container mx-auto px-6">
+            <div className="text-center mb-20">
+              <h2 className="text-3xl md:text-5xl font-bold mb-6 tracking-tight">Built for Deep Learning</h2>
+              <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+                Everything you need to understand how your code actually runs on the machine.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+              {[
+                {
+                  title: "Multi-Language Support",
+                  desc: "JS, Python, Java, C++, and Go. Visualize specialized runtimes like Goroutines and Heap management.",
+                  icon: Globe,
+                  color: "text-blue-500",
+                  bg: "bg-blue-500/10"
+                },
+                {
+                  title: "Single-Request AI",
+                  desc: "One click generates deep, contextual explanations for every step using Gemini 2.5 Flash.",
+                  icon: Sparkles,
+                  color: "text-amber-500",
+                  bg: "bg-amber-500/10"
+                },
+                {
+                  title: "Runtime Precision",
+                  desc: "Watch the Event Loop, Task Queues, and Call Stack evolve frame by frame in real-time.",
+                  icon: Cpu,
+                  color: "text-emerald-500",
+                  bg: "bg-emerald-500/10"
+                },
+                {
+                  title: "Interactive Playback",
+                  desc: "Variable speeds from 0.5x to 10x. Keyboard shortcuts for power users to navigate traces.",
+                  icon: Terminal,
+                  color: "text-purple-500",
+                  bg: "bg-purple-500/10"
+                },
+                {
+                  title: "Memory Mapping",
+                  desc: "Monitor heap allocations in C++ and goroutine statuses in Go's specialized runtime view.",
+                  icon: Layers,
+                  color: "text-rose-500",
+                  bg: "bg-rose-500/10"
+                },
+                {
+                  title: "IDE Experience",
+                  desc: "A sleek, dark-themed code editor with line-highlighting synchronized to the simulator.",
+                  icon: Code2,
+                  color: "text-primary",
+                  bg: "bg-primary/10"
+                }
+              ].map((feature, i) => (
+                <div key={i} className="group p-8 bg-card border rounded-2xl hover:border-primary/50 hover:shadow-2xl hover:shadow-primary/10 transition-all duration-300">
+                  <div className={cn("w-12 h-12 rounded-xl flex items-center justify-center mb-6", feature.bg, feature.color)}>
+                    <feature.icon className="w-6 h-6" />
+                  </div>
+                  <h3 className="text-xl font-bold mb-3">{feature.title}</h3>
+                  <p className="text-muted-foreground leading-relaxed">
+                    {feature.desc}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* CTA Section */}
+        <section className="py-32 relative overflow-hidden">
+          <div className="absolute inset-0 js-flow-gradient opacity-10" />
+          <div className="container mx-auto px-6 relative">
+            <div className="max-w-4xl mx-auto bg-card border border-primary/20 p-12 md:p-20 rounded-[3rem] text-center shadow-2xl relative overflow-hidden group">
+              <div className="absolute -top-24 -right-24 w-64 h-64 bg-primary/20 rounded-full blur-[100px] group-hover:bg-primary/30 transition-colors" />
+              <div className="absolute -bottom-24 -left-24 w-64 h-64 bg-secondary/20 rounded-full blur-[100px] group-hover:bg-secondary/30 transition-colors" />
+              
+              <h2 className="text-4xl md:text-6xl font-black mb-8 tracking-tight">Ready to Master the <br />Runtime?</h2>
+              <p className="text-xl text-muted-foreground mb-12 max-w-2xl mx-auto">
+                Join thousands of developers using CodeFlow Visualizer to debug and learn complex execution models.
+              </p>
+              
+              <Link href="/visualizer">
+                <Button size="lg" className="h-16 px-12 text-xl font-bold js-flow-gradient text-white border-none shadow-2xl shadow-primary/40 hover:scale-105 transition-all group">
+                  Start Visualizing Now
+                  <ArrowRight className="ml-2 w-6 h-6 group-hover:translate-x-1 transition-transform" />
+                </Button>
+              </Link>
+
+              <div className="mt-12 flex flex-wrap justify-center gap-8 text-sm font-medium text-muted-foreground opacity-70">
+                <div className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-500" /> Free for Students
+                </div>
+                <div className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-500" /> Open Source Core
+                </div>
+                <div className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-500" /> No Setup Required
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
       </main>
 
-      {/* Execution Controls */}
-      <ExecutionControls 
-        currentStep={currentStepIndex}
-        totalSteps={trace.length}
-        onPrev={handlePrev}
-        onNext={handleNext}
-        onReset={handleReset}
-        onRun={handleRun}
-        isExecuting={currentStepIndex !== -1}
-        onExplainCode={handleExplainFullCode}
-        isAutoplaying={isAutoplaying}
-        onToggleAutoplay={handleToggleAutoplay}
-        playbackSpeed={playbackSpeed}
-        onSpeedChange={(val) => setPlaybackSpeed(parseFloat(val))}
-      />
+      <footer className="border-t py-12 bg-muted/30">
+        <div className="container mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-8">
+          <div className="flex items-center gap-2">
+            <div className="w-6 h-6 js-flow-gradient rounded flex items-center justify-center text-white shadow-sm">
+              <Zap className="w-4 h-4 fill-current" />
+            </div>
+            <span className="text-lg font-bold tracking-tight">CodeFlow <span className="text-primary">Visualizer</span></span>
+          </div>
+          
+          <div className="flex gap-12 text-sm text-muted-foreground">
+            <div className="flex flex-col gap-4">
+              <span className="font-bold text-foreground">Resources</span>
+              <a href="#" className="hover:text-primary">Documentation</a>
+              <a href="#" className="hover:text-primary">API Reference</a>
+              <a href="#" className="hover:text-primary">Examples</a>
+            </div>
+            <div className="flex flex-col gap-4">
+              <span className="font-bold text-foreground">Community</span>
+              <a href="#" className="hover:text-primary">GitHub</a>
+              <a href="#" className="hover:text-primary">Discord</a>
+              <a href="#" className="hover:text-primary">Twitter</a>
+            </div>
+          </div>
 
-      <AiCodeExplanationModal 
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        explanation={fullCodeExplanation}
-        isLoading={isExplainingFullCode}
-      />
+          <div className="text-sm text-muted-foreground">
+            © {new Date().getFullYear()} CodeFlow Visualizer. Built with ❤️ for developers.
+          </div>
+        </div>
+      </footer>
     </div>
+  );
+}
+
+function PlayIcon(props: React.SVGProps<SVGSVGElement>) {
+  return (
+    <svg 
+      viewBox="0 0 24 24" 
+      fill="none" 
+      stroke="currentColor" 
+      strokeWidth="2" 
+      strokeLinecap="round" 
+      strokeLinejoin="round" 
+      {...props}
+    >
+      <polygon points="5 3 19 12 5 21 5 3" />
+    </svg>
   );
 }
