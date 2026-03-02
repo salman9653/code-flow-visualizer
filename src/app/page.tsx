@@ -260,6 +260,9 @@ export default function JsEventFlow() {
                   <DropdownMenuItem onClick={() => handleLanguageChange('python')}>
                     Python
                   </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => handleLanguageChange('java')}>
+                    Java
+                  </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
             }

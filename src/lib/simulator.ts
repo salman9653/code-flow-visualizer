@@ -1,4 +1,4 @@
-export type Language = 'javascript' | 'python';
+export type Language = 'javascript' | 'python' | 'java';
 
 export type RuntimeState = {
   lineNumber: number;
@@ -36,7 +36,18 @@ async function main():
 
     print("End")
 
-asyncio.run(main())`
+asyncio.run(main())`,
+  java: `public class Main {
+    public static void main(String[] args) {
+        System.out.println("Start");
+        doWork();
+        System.out.println("End");
+    }
+
+    public static void doWork() {
+        System.out.println("Working...");
+    }
+}`
 };
 
 function generateJsTrace(lines: string[]): RuntimeState[] {
@@ -362,10 +373,129 @@ function generatePythonTrace(lines: string[]): RuntimeState[] {
   return trace;
 }
 
+function generateJavaTrace(lines: string[]): RuntimeState[] {
+  const trace: RuntimeState[] = [];
+
+  const createState = (overrides: Partial<RuntimeState>): RuntimeState => ({
+    lineNumber: 0,
+    lineContent: '',
+    callStack: ['JVM Thread: main'],
+    webApis: [],
+    taskQueue: [],
+    microtaskQueue: [],
+    console: [],
+    variables: {},
+    eventLoopStatus: 'Idle',
+    description: '',
+    ...overrides,
+  });
+
+  // Step 0: Start execution
+  trace.push(createState({
+    lineNumber: 2,
+    lineContent: lines[1] || '',
+    description: 'JVM initializes. The main thread enters Main.main(String[] args).'
+  }));
+
+  // Step 1: main enters
+  trace.push(createState({
+    lineNumber: 3,
+    lineContent: lines[2] || '',
+    callStack: ['main', 'Main.main()'],
+    description: 'The main method is pushed onto the stack.'
+  }));
+
+  // Step 2: System.out.println("Start")
+  trace.push(createState({
+    lineNumber: 3,
+    lineContent: lines[2] || '',
+    callStack: ['main', 'Main.main()', 'println("Start")'],
+    description: 'Calling System.out.println("Start").'
+  }));
+
+  // Step 3: Start printed
+  trace.push(createState({
+    lineNumber: 3,
+    lineContent: lines[2] || '',
+    callStack: ['main', 'Main.main()'],
+    console: ['Start'],
+    description: '"Start" is printed to standard output.'
+  }));
+
+  // Step 4: doWork() called
+  trace.push(createState({
+    lineNumber: 4,
+    lineContent: lines[3] || '',
+    callStack: ['main', 'Main.main()', 'doWork()'],
+    console: ['Start'],
+    description: 'doWork() method is called and pushed onto the stack.'
+  }));
+
+  // Step 5: Working... printed
+  trace.push(createState({
+    lineNumber: 8,
+    lineContent: lines[7] || '',
+    callStack: ['main', 'Main.main()', 'doWork()', 'println("Working...")'],
+    console: ['Start'],
+    description: 'Executing print inside doWork().'
+  }));
+
+  // Step 6: Working... outputted
+  trace.push(createState({
+    lineNumber: 8,
+    lineContent: lines[7] || '',
+    callStack: ['main', 'Main.main()', 'doWork()'],
+    console: ['Start', 'Working...'],
+    description: '"Working..." is printed.'
+  }));
+
+  // Step 7: doWork finishes
+  trace.push(createState({
+    lineNumber: 9,
+    lineContent: lines[8] || '',
+    callStack: ['main', 'Main.main()'],
+    console: ['Start', 'Working...'],
+    description: 'doWork() returns, its frame is popped from the stack.'
+  }));
+
+  // Step 8: println("End")
+  trace.push(createState({
+    lineNumber: 5,
+    lineContent: lines[4] || '',
+    callStack: ['main', 'Main.main()', 'println("End")'],
+    console: ['Start', 'Working...'],
+    description: 'Calling System.out.println("End").'
+  }));
+
+  // Step 9: End printed
+  trace.push(createState({
+    lineNumber: 5,
+    lineContent: lines[4] || '',
+    callStack: ['main', 'Main.main()'],
+    console: ['Start', 'Working...', 'End'],
+    description: '"End" is printed.'
+  }));
+
+  // Step 10: main finishes
+  trace.push(createState({
+    lineNumber: 6,
+    lineContent: lines[5] || '',
+    callStack: ['main'],
+    console: ['Start', 'Working...', 'End'],
+    variables: { 'thread_status': 'TERMINATED' },
+    description: 'Main method finished. JVM thread completes execution.'
+  }));
+
+  return trace;
+}
+
 export function generateTrace(code: string, language: Language = 'javascript'): RuntimeState[] {
   const lines = code.split('\n');
   if (language === 'python') {
     return generatePythonTrace(lines);
+  }
+  if (language === 'java') {
+    return generateJavaTrace(lines);
   }
   return generateJsTrace(lines);
 }
