@@ -6,7 +6,8 @@ import {
   Play, 
   Pause, 
   RotateCcw, 
-  Zap
+  Zap,
+  Keyboard
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
@@ -51,61 +52,69 @@ export function ExecutionControls({
   return (
     <footer className="shrink-0 p-4 border-t bg-background/95 backdrop-blur-md z-40">
       <div className="max-w-[1800px] mx-auto bg-card/50 border border-border/50 shadow-2xl rounded-2xl p-4 flex flex-col gap-4">
-        {/* Progress Bar */}
-        <div className="w-full bg-muted/30 h-1.5 rounded-full overflow-hidden">
+        {/* Progress Bar Container */}
+        <div className="relative w-full h-1.5 bg-muted/30 rounded-full overflow-hidden">
           <div 
-            className="h-full js-flow-gradient transition-all duration-300 ease-out" 
+            className="absolute top-0 left-0 h-full js-flow-gradient transition-all duration-300 ease-out shadow-[0_0_10px_rgba(94,154,255,0.5)]" 
             style={{ width: `${progress}%` }}
           />
+          {/* Subtle glow effect */}
+          <div className="absolute inset-0 animate-progress-stripes opacity-10" />
         </div>
         
-        <div className="flex items-center justify-between gap-4">
-          {/* Left Actions - Run on Left */}
-          <div className="flex items-center gap-2">
+        <div className="flex items-center justify-between gap-6">
+          {/* LEFT: Run Actions */}
+          <div className="flex items-center gap-3">
+            <Button 
+              onClick={onRun}
+              className="run-gradient text-white font-bold gap-2 px-8 h-11 rounded-xl transition-all hover:scale-[1.02] active:scale-95 shadow-lg shadow-emerald-500/20 border-none group"
+            >
+              <Play className="w-4 h-4 fill-current group-hover:animate-pulse" />
+              RUN <span className="text-[10px] opacity-60 font-medium hidden sm:inline-block ml-1 px-1.5 py-0.5 bg-black/10 rounded">ENTER</span>
+            </Button>
+            
             <Button 
               variant="outline" 
               size="icon" 
               onClick={onReset}
-              className="rounded-xl h-9 w-9"
+              className="rounded-xl h-11 w-11 hover:bg-muted/50 border-muted-foreground/10"
               title="Reset (R)"
             >
-              <RotateCcw className="w-4 h-4" />
-            </Button>
-            <div className="h-4 w-px bg-border mx-1" />
-            <Button 
-              onClick={onRun}
-              className="run-gradient text-white font-bold gap-2 px-6 h-10 rounded-xl transition-all hover:opacity-90 shadow-lg shadow-emerald-500/20 border-none"
-            >
-              <Play className="w-4 h-4 fill-current" />
-              RUN <span className="text-[10px] opacity-80">(Enter)</span>
+              <RotateCcw className="w-4 h-4 text-muted-foreground" />
             </Button>
           </div>
 
-          {/* Center Playback Controls */}
-          <div className="flex items-center gap-3">
+          {/* CENTER: Playback Controls */}
+          <div className="flex items-center gap-4 bg-muted/20 px-4 py-1.5 rounded-2xl border border-border/40">
             <Button 
               variant="ghost" 
               size="icon" 
               disabled={currentStep <= 0} 
               onClick={onPrev}
-              className="rounded-xl h-9 w-9"
+              className="rounded-lg h-9 w-9 hover:bg-background/50"
               title="Previous (Left Arrow)"
             >
               <ChevronLeft className="w-5 h-5" />
             </Button>
             
+            <div className="flex items-center gap-1 min-w-[4rem] justify-center text-xs font-code font-bold tabular-nums text-muted-foreground">
+              {currentStep + 1} <span className="opacity-30">/</span> {totalSteps || 0}
+            </div>
+
             <Button
               variant="outline"
               size="icon"
               onClick={onToggleAutoplay}
               disabled={!isExecuting || (totalSteps > 0 && currentStep >= totalSteps - 1)}
               className={cn(
-                "rounded-full w-10 h-10 border-2",
-                isAutoplaying ? "border-primary text-primary" : "border-muted"
+                "rounded-full w-12 h-12 border-2 transition-all duration-300",
+                isAutoplaying 
+                  ? "border-primary bg-primary/10 text-primary shadow-[0_0_15px_rgba(94,154,255,0.3)]" 
+                  : "border-muted-foreground/20 text-muted-foreground hover:border-primary/50"
               )}
               title="Autoplay (Space)"
             >
-              {isAutoplaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 ml-0.5" />}
+              {isAutoplaying ? <Pause className="w-6 h-6 fill-current" /> : <Play className="w-6 h-6 ml-0.5 fill-current" />}
             </Button>
 
             <Button 
@@ -113,57 +122,68 @@ export function ExecutionControls({
               size="icon" 
               disabled={totalSteps === 0 || currentStep >= totalSteps - 1} 
               onClick={onNext}
-              className="rounded-xl h-9 w-9"
+              className="rounded-lg h-9 w-9 hover:bg-background/50"
               title="Next (Right Arrow)"
             >
               <ChevronRight className="w-5 h-5" />
             </Button>
           </div>
 
-          {/* Right Speed & Primary AI Explain - Speed Label and Select Side-by-Side */}
+          {/* RIGHT: Speed & Primary AI Explain */}
           <div className="flex items-center gap-4">
-            <div className="flex items-center gap-2 mr-2">
-              <span className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest whitespace-nowrap">Speed</span>
+            <div className="flex items-center gap-2 pr-4 border-r border-border/50">
+              <span className="text-[10px] text-muted-foreground uppercase font-black tracking-widest">Speed</span>
               <Select value={playbackSpeed.toString()} onValueChange={onSpeedChange}>
-                <SelectTrigger className="w-20 h-8 rounded-lg text-xs">
+                <SelectTrigger className="w-24 h-9 rounded-xl bg-muted/20 border-border/40 text-xs font-bold hover:bg-muted/30 transition-colors">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="2">0.5x</SelectItem>
-                  <SelectItem value="1">1x</SelectItem>
-                  <SelectItem value="0.5">2x</SelectItem>
-                  <SelectItem value="0.2">5x</SelectItem>
-                  <SelectItem value="0.1">10x</SelectItem>
+                <SelectContent className="rounded-xl border-border/40">
+                  <SelectItem value="2" className="text-xs">🐢 0.5x</SelectItem>
+                  <SelectItem value="1" className="text-xs">⚡ 1x</SelectItem>
+                  <SelectItem value="0.5" className="text-xs">🚀 2x</SelectItem>
+                  <SelectItem value="0.2" className="text-xs">🔥 5x</SelectItem>
+                  <SelectItem value="0.1" className="text-xs">🌌 10x</SelectItem>
                 </SelectContent>
               </Select>
             </div>
 
             <Button 
               onClick={onExplainCode}
-              className="js-flow-gradient text-white font-bold gap-2 px-6 h-10 rounded-xl hover:opacity-90 transition-opacity shadow-lg shadow-primary/20"
+              className="js-flow-gradient text-white font-bold gap-2 px-8 h-11 rounded-xl hover:scale-[1.02] active:scale-95 transition-all shadow-xl shadow-primary/20 border-none relative group"
             >
-              <Zap className="w-4 h-4 fill-current" />
-              AI Explain Code
+              <Zap className="w-4 h-4 fill-current group-hover:animate-bounce" />
+              AI EXPLAIN CODE
+              <span className="absolute -top-2 -right-2 bg-amber-500 text-[8px] px-1.5 py-0.5 rounded-full border border-black/10 shadow-lg animate-bounce">PRO</span>
             </Button>
           </div>
         </div>
 
-        {/* Keyboard Shortcuts Hint */}
-        <div className="flex items-center justify-center gap-6 pt-1">
-          <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground uppercase tracking-wider">
-            <kbd className="px-1.5 py-0.5 rounded bg-muted/50 border border-border/50 text-foreground font-sans">Enter</kbd> Run
+        {/* Keyboard Shortcuts Hint - Refined Layout */}
+        <div className="flex items-center justify-center gap-8 pt-1 opacity-50 hover:opacity-100 transition-opacity">
+          <div className="flex items-center gap-2 text-[10px] text-muted-foreground uppercase tracking-widest font-bold">
+            <Keyboard className="w-3 h-3" /> Shortcuts:
           </div>
-          <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground uppercase tracking-wider">
-            <kbd className="px-1.5 py-0.5 rounded bg-muted/50 border border-border/50 text-foreground font-sans">Space</kbd> Pause/Play
-          </div>
-          <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground uppercase tracking-wider">
-            <kbd className="px-1.5 py-0.5 rounded bg-muted/50 border border-border/50 text-foreground font-sans">←</kbd> Previous
-          </div>
-          <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground uppercase tracking-wider">
-            <kbd className="px-1.5 py-0.5 rounded bg-muted/50 border border-border/50 text-foreground font-sans">→</kbd> Next
-          </div>
-          <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground uppercase tracking-wider">
-            <kbd className="px-1.5 py-0.5 rounded bg-muted/50 border border-border/50 text-foreground font-sans">R</kbd> Reset
+          <div className="flex gap-6">
+            <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
+              <kbd className="px-1.5 py-0.5 rounded bg-muted/80 border border-border/50 text-foreground font-sans font-bold shadow-sm">ENTER</kbd> 
+              <span className="tracking-tight">Run</span>
+            </div>
+            <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
+              <kbd className="px-1.5 py-0.5 rounded bg-muted/80 border border-border/50 text-foreground font-sans font-bold shadow-sm">SPACE</kbd> 
+              <span className="tracking-tight">Play/Pause</span>
+            </div>
+            <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
+              <kbd className="px-1.5 py-0.5 rounded bg-muted/80 border border-border/50 text-foreground font-sans font-bold shadow-sm">R</kbd> 
+              <span className="tracking-tight">Reset</span>
+            </div>
+            <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
+              <kbd className="px-1.5 py-0.5 rounded bg-muted/80 border border-border/50 text-foreground font-sans font-bold shadow-sm">←</kbd> 
+              <span className="tracking-tight">Previous Step</span>
+            </div>
+            <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
+              <kbd className="px-1.5 py-0.5 rounded bg-muted/80 border border-border/50 text-foreground font-sans font-bold shadow-sm">→</kbd> 
+              <span className="tracking-tight">Next Step</span>
+            </div>
           </div>
         </div>
       </div>
