@@ -23,7 +23,7 @@ const TraceStepSchema = z.object({
 });
 
 const ExplainTraceStepsInputSchema = z.object({
-  codeSnippet: z.string().describe('The full JavaScript code snippet.'),
+  codeSnippet: z.string().describe('The full code snippet (includes language marker).'),
   trace: z.array(TraceStepSchema).describe('The full array of trace steps from the simulator.'),
 });
 export type ExplainTraceStepsInput = z.infer<typeof ExplainTraceStepsInputSchema>;
@@ -41,12 +41,12 @@ const traceStepsPrompt = ai.definePrompt({
   name: 'explainTraceStepsPrompt',
   input: { schema: ExplainTraceStepsInputSchema },
   output: { schema: ExplainTraceStepsOutputSchema },
-  prompt: `You are an expert in the JavaScript runtime. You are provided with a code snippet and a full execution trace representing the step-by-step movement of the Call Stack, Web APIs, Task Queue, Microtask Queue, and Event Loop.
+  prompt: `You are an expert in programming runtimes. You are provided with a code snippet (language noted at top) and a full execution trace representing the step-by-step movement of the runtime state.
 
 Your task is to generate a concise, clear explanation for EVERY step in the trace.
 
 Code Snippet:
-\`\`\`javascript
+\`\`\`
 {{{codeSnippet}}}
 \`\`\`
 
@@ -55,15 +55,15 @@ Trace Data (JSON):
 Step {{stepIndex}}:
 - Line: {{lineNumber}} ({{{lineContent}}})
 - Call Stack: [{{#each callStack}}{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}]
-- Web APIs: [{{#each webApis}}{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}]
-- Task Queue: [{{#each taskQueue}}{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}]
+- Web APIs/Env: [{{#each webApis}}{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}]
+- Task/Macrotask Queue: [{{#each taskQueue}}{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}]
 - Microtask Queue: [{{#each microtaskQueue}}{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}]
 - Event Loop: {{eventLoopStatus}}
 - Console: [{{#each console}}{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}]
 ---
 {{/each}}
 
-Return an array of strings, one for each step. Each string should explain what happened in that specific step and why, according to the rules of the JS Event Loop. Keep explanations educational but brief (2-3 sentences max per step).`,
+Return an array of strings, one for each step. Each string should explain what happened in that specific step and why, according to the rules of the language's execution model. Keep explanations educational but brief (2-3 sentences max per step).`,
 });
 
 const explainTraceStepsFlow = ai.defineFlow(

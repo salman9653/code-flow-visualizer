@@ -1,3 +1,5 @@
+export type Language = 'javascript' | 'python';
+
 export type RuntimeState = {
   lineNumber: number;
   lineContent: string;
@@ -11,7 +13,8 @@ export type RuntimeState = {
   description: string;
 };
 
-export const DEFAULT_SNIPPET = `console.log("Start");
+export const DEFAULT_SNIPPETS: Record<Language, string> = {
+  javascript: `console.log("Start");
 
 setTimeout(() => {
   console.log("Timeout callback");
@@ -21,10 +24,22 @@ Promise.resolve().then(() => {
   console.log("Promise then");
 });
 
-console.log("End");`;
+console.log("End");`,
+  python: `import asyncio
 
-export function generateTrace(code: string): RuntimeState[] {
-  const lines = code.split('\n');
+async function main():
+    print("Start")
+    
+    # Simulate an async task
+    await asyncio.sleep(0)
+    print("Async Done")
+
+    print("End")
+
+asyncio.run(main())`
+};
+
+function generateJsTrace(lines: string[]): RuntimeState[] {
   const trace: RuntimeState[] = [];
 
   const createState = (overrides: Partial<RuntimeState>): RuntimeState => ({
@@ -37,11 +52,10 @@ export function generateTrace(code: string): RuntimeState[] {
     console: [],
     variables: {},
     eventLoopStatus: 'Idle',
-    description: 'Initializing runtime...',
+    description: '',
     ...overrides,
   });
 
-  // Simplified simulation for the default educational snippet
   // Step 0: Start
   trace.push(createState({
     lineNumber: 1,
@@ -54,7 +68,7 @@ export function generateTrace(code: string): RuntimeState[] {
     lineNumber: 1,
     lineContent: lines[0] || '',
     callStack: ['main()', 'console.log("Start")'],
-    description: 'console.log("Start") is pushed onto the stack and executed immediately.'
+    description: 'console.log("Start") is pushed onto the stack.'
   }));
 
   // Step 2: Start outputted
@@ -63,7 +77,7 @@ export function generateTrace(code: string): RuntimeState[] {
     lineContent: lines[0] || '',
     callStack: ['main()'],
     console: ['Start'],
-    description: '"Start" is printed to the console. console.log is popped off the stack.'
+    description: '"Start" is printed to the console.'
   }));
 
   // Step 3: SetTimeout called
@@ -72,7 +86,7 @@ export function generateTrace(code: string): RuntimeState[] {
     lineContent: lines[2] || '',
     callStack: ['main()', 'setTimeout(...)'],
     console: ['Start'],
-    description: 'setTimeout is called. It is a Web API provided by the browser environment.'
+    description: 'setTimeout is called, registering a timer in the Web API environment.'
   }));
 
   // Step 4: Web API starts
@@ -82,7 +96,7 @@ export function generateTrace(code: string): RuntimeState[] {
     callStack: ['main()'],
     webApis: [{ id: '1', label: 'timer: 0ms' }],
     console: ['Start'],
-    description: 'The timer is registered in the Web API environment. setTimeout finishes and is popped from the stack.'
+    description: 'The timer starts. setTimeout finishes and is popped from the stack.'
   }));
 
   // Step 5: Promise called
@@ -92,7 +106,7 @@ export function generateTrace(code: string): RuntimeState[] {
     callStack: ['main()', 'Promise.resolve()'],
     webApis: [{ id: '1', label: 'timer: 0ms' }],
     console: ['Start'],
-    description: 'Promise.resolve() is called. It settles immediately.'
+    description: 'Promise.resolve() is called and settles immediately.'
   }));
 
   // Step 6: Promise .then registered
@@ -106,18 +120,7 @@ export function generateTrace(code: string): RuntimeState[] {
     description: 'The .then() callback is queued into the Microtask Queue.'
   }));
 
-  // Step 7: Promise popped
-  trace.push(createState({
-    lineNumber: 7,
-    lineContent: lines[6] || '',
-    callStack: ['main()'],
-    webApis: [{ id: '1', label: 'timer: 0ms' }],
-    microtaskQueue: ['Promise callback'],
-    console: ['Start'],
-    description: 'The Promise settling call is popped off the stack.'
-  }));
-
-  // Step 8: Log End
+  // Step 7: Log End
   trace.push(createState({
     lineNumber: 11,
     lineContent: lines[10] || '',
@@ -125,10 +128,10 @@ export function generateTrace(code: string): RuntimeState[] {
     webApis: [{ id: '1', label: 'timer: 0ms' }],
     microtaskQueue: ['Promise callback'],
     console: ['Start'],
-    description: 'console.log("End") is executed.'
+    description: 'Executing console.log("End").'
   }));
 
-  // Step 9: End outputted
+  // Step 8: End outputted
   trace.push(createState({
     lineNumber: 11,
     lineContent: lines[10] || '',
@@ -136,22 +139,10 @@ export function generateTrace(code: string): RuntimeState[] {
     webApis: [{ id: '1', label: 'timer: 0ms' }],
     microtaskQueue: ['Promise callback'],
     console: ['Start', 'End'],
-    description: '"End" is printed. Main script continues...'
+    description: '"End" is printed.'
   }));
 
-  // Step 10: Timer finishes
-  trace.push(createState({
-    lineNumber: 11,
-    lineContent: lines[10] || '',
-    callStack: ['main()'],
-    webApis: [],
-    taskQueue: ['Timeout callback'],
-    microtaskQueue: ['Promise callback'],
-    console: ['Start', 'End'],
-    description: 'The timer in the Web API finishes and moves its callback to the Task Queue.'
-  }));
-
-  // Step 11: Main script ends
+  // Step 9: Main script ends
   trace.push(createState({
     lineNumber: 11,
     lineContent: lines[10] || '',
@@ -159,10 +150,10 @@ export function generateTrace(code: string): RuntimeState[] {
     taskQueue: ['Timeout callback'],
     microtaskQueue: ['Promise callback'],
     console: ['Start', 'End'],
-    description: 'Main script execution is complete. The call stack is now empty.'
+    description: 'Main script execution complete. Call stack is empty.'
   }));
 
-  // Step 12: Microtasks checked
+  // Step 10: Event Loop checks Microtasks
   trace.push(createState({
     lineNumber: 0,
     lineContent: 'Event Loop',
@@ -171,10 +162,10 @@ export function generateTrace(code: string): RuntimeState[] {
     microtaskQueue: ['Promise callback'],
     console: ['Start', 'End'],
     eventLoopStatus: 'Checking Microtasks',
-    description: 'The Event Loop checks the Microtask Queue before the next task.'
+    description: 'Event Loop checks Microtask Queue before processing the Task Queue.'
   }));
 
-  // Step 13: Promise callback starts
+  // Step 11: Promise callback starts
   trace.push(createState({
     lineNumber: 8,
     lineContent: lines[7] || '',
@@ -183,21 +174,10 @@ export function generateTrace(code: string): RuntimeState[] {
     microtaskQueue: [],
     console: ['Start', 'End'],
     eventLoopStatus: 'Executing Microtask',
-    description: 'The Promise callback is moved to the stack and executed.'
+    description: 'Executing the Promise microtask.'
   }));
 
-  // Step 14: Promise log
-  trace.push(createState({
-    lineNumber: 8,
-    lineContent: lines[7] || '',
-    callStack: ['Promise callback', 'console.log(...)'],
-    taskQueue: ['Timeout callback'],
-    microtaskQueue: [],
-    console: ['Start', 'End'],
-    description: 'Executing console.log inside the Promise microtask.'
-  }));
-
-  // Step 15: Promise output
+  // Step 12: Promise output
   trace.push(createState({
     lineNumber: 8,
     lineContent: lines[7] || '',
@@ -205,10 +185,10 @@ export function generateTrace(code: string): RuntimeState[] {
     taskQueue: ['Timeout callback'],
     microtaskQueue: [],
     console: ['Start', 'End', 'Promise then'],
-    description: '"Promise then" is printed. Microtask queue is now empty.'
+    description: '"Promise then" is printed.'
   }));
 
-  // Step 16: Event Loop checks Task Queue
+  // Step 13: Event Loop checks Task Queue
   trace.push(createState({
     lineNumber: 0,
     lineContent: 'Event Loop',
@@ -217,10 +197,10 @@ export function generateTrace(code: string): RuntimeState[] {
     microtaskQueue: [],
     console: ['Start', 'End', 'Promise then'],
     eventLoopStatus: 'Checking Tasks',
-    description: 'Event Loop finds the Task Queue is not empty and picks the oldest task.'
+    description: 'Event Loop picks the oldest task from the Task Queue.'
   }));
 
-  // Step 17: Timeout callback starts
+  // Step 14: Timeout callback starts
   trace.push(createState({
     lineNumber: 4,
     lineContent: lines[3] || '',
@@ -228,21 +208,10 @@ export function generateTrace(code: string): RuntimeState[] {
     taskQueue: [],
     microtaskQueue: [],
     console: ['Start', 'End', 'Promise then'],
-    description: 'The Timeout callback is moved from the Task Queue to the Call Stack.'
+    description: 'Executing the Timeout callback.'
   }));
 
-  // Step 18: Timeout log
-  trace.push(createState({
-    lineNumber: 4,
-    lineContent: lines[3] || '',
-    callStack: ['Timeout callback', 'console.log(...)'],
-    taskQueue: [],
-    microtaskQueue: [],
-    console: ['Start', 'End', 'Promise then'],
-    description: 'Executing console.log inside the Timeout task.'
-  }));
-
-  // Step 19: Final Output
+  // Step 15: Final Output
   trace.push(createState({
     lineNumber: 4,
     lineContent: lines[3] || '',
@@ -251,8 +220,152 @@ export function generateTrace(code: string): RuntimeState[] {
     microtaskQueue: [],
     console: ['Start', 'End', 'Promise then', 'Timeout callback'],
     variables: { 'status': '"complete"' },
-    description: '"Timeout callback" is printed. All tasks complete.'
+    description: 'Execution finished.'
   }));
 
   return trace;
+}
+
+function generatePythonTrace(lines: string[]): RuntimeState[] {
+  const trace: RuntimeState[] = [];
+
+  const createState = (overrides: Partial<RuntimeState>): RuntimeState => ({
+    lineNumber: 0,
+    lineContent: '',
+    callStack: ['<module>'],
+    webApis: [],
+    taskQueue: [],
+    microtaskQueue: [],
+    console: [],
+    variables: {},
+    eventLoopStatus: 'Idle',
+    description: '',
+    ...overrides,
+  });
+
+  // Step 0: Start execution
+  trace.push(createState({
+    lineNumber: 12,
+    lineContent: lines[11] || '',
+    description: 'Python script execution starts at the bottom call: asyncio.run(main()).'
+  }));
+
+  // Step 1: run(main)
+  trace.push(createState({
+    lineNumber: 12,
+    lineContent: lines[11] || '',
+    callStack: ['<module>', 'asyncio.run(main)'],
+    description: 'asyncio.run() initializes the event loop and schedules main().'
+  }));
+
+  // Step 2: main starts
+  trace.push(createState({
+    lineNumber: 4,
+    lineContent: lines[3] || '',
+    callStack: ['<module>', 'asyncio.run', 'main()'],
+    description: 'The main() coroutine begins execution.'
+  }));
+
+  // Step 3: Print Start
+  trace.push(createState({
+    lineNumber: 4,
+    lineContent: lines[3] || '',
+    callStack: ['<module>', 'asyncio.run', 'main()', 'print("Start")'],
+    description: 'Executing print("Start").'
+  }));
+
+  // Step 4: Start outputted
+  trace.push(createState({
+    lineNumber: 4,
+    lineContent: lines[3] || '',
+    callStack: ['<module>', 'asyncio.run', 'main()'],
+    console: ['Start'],
+    description: '"Start" is printed to stdout.'
+  }));
+
+  // Step 5: await sleep
+  trace.push(createState({
+    lineNumber: 7,
+    lineContent: lines[6] || '',
+    callStack: ['<module>', 'asyncio.run', 'main()', 'asyncio.sleep(0)'],
+    console: ['Start'],
+    description: 'asyncio.sleep(0) is called. This yields control back to the event loop.'
+  }));
+
+  // Step 6: yielding
+  trace.push(createState({
+    lineNumber: 7,
+    lineContent: lines[6] || '',
+    callStack: ['<module>', 'asyncio.run'],
+    taskQueue: ['main_resume_callback'],
+    console: ['Start'],
+    eventLoopStatus: 'Checking Tasks',
+    description: 'The coroutine main() yields. The loop checks for pending tasks.'
+  }));
+
+  // Step 7: Resume main
+  trace.push(createState({
+    lineNumber: 8,
+    lineContent: lines[7] || '',
+    callStack: ['<module>', 'asyncio.run', 'main()'],
+    taskQueue: [],
+    console: ['Start'],
+    description: 'The event loop resumes main() coroutine.'
+  }));
+
+  // Step 8: Print Async Done
+  trace.push(createState({
+    lineNumber: 8,
+    lineContent: lines[7] || '',
+    callStack: ['<module>', 'asyncio.run', 'main()', 'print("Async Done")'],
+    console: ['Start'],
+    description: 'Executing print("Async Done").'
+  }));
+
+  // Step 9: Async Done outputted
+  trace.push(createState({
+    lineNumber: 8,
+    lineContent: lines[7] || '',
+    callStack: ['<module>', 'asyncio.run', 'main()'],
+    console: ['Start', 'Async Done'],
+    description: '"Async Done" printed.'
+  }));
+
+  // Step 10: Print End
+  trace.push(createState({
+    lineNumber: 10,
+    lineContent: lines[9] || '',
+    callStack: ['<module>', 'asyncio.run', 'main()', 'print("End")'],
+    console: ['Start', 'Async Done'],
+    description: 'Executing print("End").'
+  }));
+
+  // Step 11: End outputted
+  trace.push(createState({
+    lineNumber: 10,
+    lineContent: lines[9] || '',
+    callStack: ['<module>', 'asyncio.run', 'main()'],
+    console: ['Start', 'Async Done', 'End'],
+    description: '"End" printed.'
+  }));
+
+  // Step 12: Cleanup
+  trace.push(createState({
+    lineNumber: 12,
+    lineContent: lines[11] || '',
+    callStack: ['<module>'],
+    console: ['Start', 'Async Done', 'End'],
+    variables: { 'exit_code': '0' },
+    description: 'Main coroutine finished. asyncio.run() cleans up the loop.'
+  }));
+
+  return trace;
+}
+
+export function generateTrace(code: string, language: Language = 'javascript'): RuntimeState[] {
+  const lines = code.split('\n');
+  if (language === 'python') {
+    return generatePythonTrace(lines);
+  }
+  return generateJsTrace(lines);
 }

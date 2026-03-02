@@ -13,14 +13,15 @@ import {
   Sun,
   Monitor,
   RotateCcw,
-  Variable
+  Variable,
+  ChevronDown
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { VisualizerPanel } from '@/components/VisualizerPanel';
 import { ExecutionControls } from '@/components/ExecutionControls';
 import { AiCodeExplanationModal } from '@/components/AiCodeExplanationModal';
-import { generateTrace, RuntimeState, DEFAULT_SNIPPET } from '@/lib/simulator';
+import { generateTrace, RuntimeState, DEFAULT_SNIPPETS, Language } from '@/lib/simulator';
 import { explainTraceSteps } from '@/ai/flows/explain-trace-steps';
 import { explainFullCode, type ExplainFullCodeOutput } from '@/ai/flows/explain-full-code';
 import { cn } from '@/lib/utils';
@@ -32,7 +33,8 @@ import {
 } from '@/components/ui/dropdown-menu';
 
 export default function JsEventFlow() {
-  const [code, setCode] = useState(DEFAULT_SNIPPET);
+  const [language, setLanguage] = useState<Language>('javascript');
+  const [code, setCode] = useState(DEFAULT_SNIPPETS.javascript);
   const [trace, setTrace] = useState<RuntimeState[]>([]);
   const [currentStepIndex, setCurrentStepIndex] = useState(-1);
   const [stepExplanations, setStepExplanations] = useState<Record<number, string>>({});
@@ -49,10 +51,10 @@ export default function JsEventFlow() {
   const currentStep = trace[currentStepIndex] || null;
 
   // Single-request AI generator for all trace steps
-  const generateAllExplanations = useCallback(async (newTrace: RuntimeState[], sourceCode: string) => {
+  const generateAllExplanations = useCallback(async (newTrace: RuntimeState[], sourceCode: string, lang: Language) => {
     try {
       const result = await explainTraceSteps({
-        codeSnippet: sourceCode,
+        codeSnippet: `[Language: ${lang}]\n${sourceCode}`,
         trace: newTrace.map((step, idx) => ({
           stepIndex: idx,
           lineNumber: step.lineNumber,
@@ -77,15 +79,15 @@ export default function JsEventFlow() {
   }, []);
 
   const handleRun = useCallback(() => {
-    const newTrace = generateTrace(code);
+    const newTrace = generateTrace(code, language);
     setTrace(newTrace);
     setCurrentStepIndex(0);
     setStepExplanations({});
     setIsAutoplaying(true);
     
     // Call the single AI request for all steps at once
-    generateAllExplanations(newTrace, code);
-  }, [code, generateAllExplanations]);
+    generateAllExplanations(newTrace, code, language);
+  }, [code, language, generateAllExplanations]);
 
   const handleNext = useCallback(() => {
     if (currentStepIndex < trace.length - 1) {
@@ -124,13 +126,22 @@ export default function JsEventFlow() {
     if (fullCodeExplanation) return;
     setIsExplainingFullCode(true);
     try {
-      const result = await explainFullCode({ codeSnippet: code });
+      const result = await explainFullCode({ 
+        codeSnippet: `[Language: ${language}]\n${code}` 
+      });
       setFullCodeExplanation(result);
     } catch (error) {
       console.error(error);
     } finally {
       setIsExplainingFullCode(false);
     }
+  };
+
+  const handleLanguageChange = (newLang: Language) => {
+    setLanguage(newLang);
+    setCode(DEFAULT_SNIPPETS[newLang]);
+    handleReset();
+    setFullCodeExplanation(null);
   };
 
   // Autoplay logic
@@ -230,7 +241,29 @@ export default function JsEventFlow() {
         
         {/* LEFT COLUMN: Full Height Code Editor */}
         <div className="lg:col-span-4 h-full flex flex-col overflow-hidden">
-          <VisualizerPanel title="Code Editor" icon={<Code2 className="w-4 h-4" />} className="flex-1">
+          <VisualizerPanel 
+            title="Code Editor" 
+            icon={<Code2 className="w-4 h-4" />} 
+            className="flex-1"
+            headerExtra={
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" size="sm" className="h-7 text-[10px] font-bold gap-2 bg-background/50 border-border/50">
+                    {language.toUpperCase()}
+                    <ChevronDown className="w-3 h-3 opacity-50" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onClick={() => handleLanguageChange('javascript')}>
+                    JavaScript
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => handleLanguageChange('python')}>
+                    Python
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            }
+          >
             <div className="relative h-full flex flex-col font-code overflow-hidden">
               <div className="absolute left-0 top-0 bottom-0 w-10 flex flex-col items-center pt-3 text-muted-foreground/30 border-r text-[11px] bg-muted/10">
                 {code.split('\n').map((_, i) => (
@@ -353,7 +386,7 @@ export default function JsEventFlow() {
             </VisualizerPanel>
           </div>
 
-          {/* ROW 3: Step Explanation, Console Output */}
+          {/* ROW 3: Step AI Explanation, Console Output */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 flex-1 min-h-0">
             <VisualizerPanel title="Step AI Explanation" icon={<Info className="w-4 h-4" />} className="h-full">
               <div className="text-[13px] text-foreground leading-relaxed whitespace-pre-wrap font-medium">
