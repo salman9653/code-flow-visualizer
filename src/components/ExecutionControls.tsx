@@ -49,8 +49,8 @@ export function ExecutionControls({
   const progress = totalSteps > 0 ? (currentStep / (totalSteps - 1)) * 100 : 0;
 
   return (
-    <footer className="fixed bottom-0 left-0 right-0 z-50 p-4 pointer-events-none">
-      <div className="max-w-5xl mx-auto bg-background/90 backdrop-blur-xl border border-border/50 shadow-2xl rounded-2xl p-4 flex flex-col gap-4 pointer-events-auto">
+    <footer className="shrink-0 p-4 border-t bg-background/95 backdrop-blur-md z-40">
+      <div className="max-w-[1800px] mx-auto bg-card/50 border border-border/50 shadow-2xl rounded-2xl p-4 flex flex-col gap-4">
         {/* Progress Bar */}
         <div className="w-full bg-muted/30 h-1.5 rounded-full overflow-hidden">
           <div 
@@ -148,7 +148,7 @@ export function ExecutionControls({
           </div>
         </div>
 
-        {/* Keyboard Shortcuts Hint - Next and Previous listed separately */}
+        {/* Keyboard Shortcuts Hint */}
         <div className="flex items-center justify-center gap-6 pt-1">
           <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground uppercase tracking-wider">
             <kbd className="px-1.5 py-0.5 rounded bg-muted/50 border border-border/50 text-foreground font-sans">Enter</kbd> Run

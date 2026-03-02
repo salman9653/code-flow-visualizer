@@ -13,7 +13,6 @@ import {
   Sun,
   Monitor,
   RotateCcw,
-  Sparkles,
   Variable
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -232,9 +231,9 @@ export default function JsEventFlow() {
       <main className="flex-1 container max-w-[1800px] mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 overflow-hidden">
         
         {/* LEFT COLUMN: Full Height Code Editor */}
-        <div className="lg:col-span-4 h-full flex flex-col">
-          <VisualizerPanel title="Code Editor" icon={<Code2 className="w-4 h-4" />} className="h-full">
-            <div className="relative h-full flex flex-col font-code">
+        <div className="lg:col-span-4 h-full flex flex-col overflow-hidden">
+          <VisualizerPanel title="Code Editor" icon={<Code2 className="w-4 h-4" />} className="flex-1">
+            <div className="relative h-full flex flex-col font-code overflow-hidden">
               <div className="absolute left-0 top-0 bottom-0 w-10 flex flex-col items-center pt-3 text-muted-foreground/30 border-r text-[11px] bg-muted/10">
                 {code.split('\n').map((_, i) => (
                   <div key={i} className={cn("leading-6 h-6 flex items-center", currentStep?.lineNumber === i + 1 && "text-primary font-bold")}>
@@ -362,7 +361,7 @@ export default function JsEventFlow() {
               <div className="text-[13px] text-foreground leading-relaxed whitespace-pre-wrap font-medium">
                 {stepExplanations[currentStepIndex] || currentStep?.description || (
                   <div className="flex flex-col items-center justify-center h-full opacity-30 italic">
-                    <Sparkles className="w-8 h-8 mb-2" />
+                    <Zap className="w-8 h-8 mb-2" />
                     Details appear here
                   </div>
                 )}
