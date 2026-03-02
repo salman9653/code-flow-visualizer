@@ -203,9 +203,9 @@ export default function JsEventFlow() {
   }, [theme]);
 
   return (
-    <div className="min-h-screen bg-background flex flex-col pb-48">
+    <div className="h-screen bg-background flex flex-col overflow-hidden">
       {/* Header */}
-      <header className="border-b px-6 py-4 flex items-center justify-between sticky top-0 z-40 bg-background/80 backdrop-blur-md">
+      <header className="border-b px-6 py-3 flex items-center justify-between z-40 bg-background/80 backdrop-blur-md shrink-0">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 js-flow-gradient rounded-lg flex items-center justify-center text-white shadow-lg shadow-primary/20">
             <Zap className="w-5 h-5 fill-current" />
@@ -229,11 +229,11 @@ export default function JsEventFlow() {
         </div>
       </header>
 
-      <main className="flex-1 container max-w-[1700px] mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 h-[calc(100vh-160px)]">
+      <main className="flex-1 container max-w-[1800px] mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 overflow-hidden">
         
         {/* LEFT COLUMN: Full Height Code Editor */}
         <div className="lg:col-span-4 h-full flex flex-col">
-          <VisualizerPanel title="Code Editor" icon={<Code2 className="w-4 h-4" />} className="flex-1">
+          <VisualizerPanel title="Code Editor" icon={<Code2 className="w-4 h-4" />} className="h-full">
             <div className="relative h-full flex flex-col font-code">
               <div className="absolute left-0 top-0 bottom-0 w-10 flex flex-col items-center pt-3 text-muted-foreground/30 border-r text-[11px] bg-muted/10">
                 {code.split('\n').map((_, i) => (
@@ -266,12 +266,12 @@ export default function JsEventFlow() {
           </VisualizerPanel>
         </div>
 
-        {/* RIGHT COLUMN: 3-Row Visualization Grid */}
-        <div className="lg:col-span-8 flex flex-col gap-6 overflow-y-auto pr-2 scrollbar-hide">
+        {/* RIGHT COLUMN: 3-Row Grid that fills height */}
+        <div className="lg:col-span-8 flex flex-col gap-6 h-full overflow-hidden">
           
           {/* ROW 1: Call Stack, Event Loop, Global Variables */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 shrink-0">
-            <VisualizerPanel title="Call Stack" icon={<Layers className="w-4 h-4" />} badge="LIFO" className="h-[280px]">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 flex-1 min-h-0">
+            <VisualizerPanel title="Call Stack" icon={<Layers className="w-4 h-4" />} badge="LIFO" className="h-full">
               <div className="flex flex-col-reverse gap-2 h-full justify-end">
                 {currentStep?.callStack.map((frame, i) => (
                   <div key={i} className="bg-primary/5 border border-primary/20 text-primary px-4 py-2.5 rounded-xl text-sm font-bold flex items-center justify-between animate-in slide-in-from-bottom-2 duration-300">
@@ -284,12 +284,12 @@ export default function JsEventFlow() {
               </div>
             </VisualizerPanel>
 
-            <VisualizerPanel title="Event Loop" icon={<RotateCcw className="w-4 h-4" />} className="h-[280px]">
+            <VisualizerPanel title="Event Loop" icon={<RotateCcw className="w-4 h-4" />} className="h-full">
               <div className="h-full flex flex-col items-center justify-center">
-                <div className="relative w-24 h-24 mb-4">
+                <div className="relative w-20 h-20 mb-4">
                   <div className={cn("absolute inset-0 border-4 border-dashed rounded-full border-primary/20", currentStep?.eventLoopStatus !== 'Idle' && "animate-spin-slow")} />
                   <div className="absolute inset-0 flex items-center justify-center">
-                    <RotateCcw className={cn("w-8 h-8 text-primary transition-all duration-500", currentStep?.eventLoopStatus !== 'Idle' ? "opacity-100 scale-110" : "opacity-20")} />
+                    <RotateCcw className={cn("w-6 h-6 text-primary transition-all duration-500", currentStep?.eventLoopStatus !== 'Idle' ? "opacity-100 scale-110" : "opacity-20")} />
                   </div>
                 </div>
                 <Badge variant="outline" className="text-[10px] font-bold text-primary uppercase bg-primary/5">
@@ -298,7 +298,7 @@ export default function JsEventFlow() {
               </div>
             </VisualizerPanel>
 
-            <VisualizerPanel title="Global Variables" icon={<Variable className="w-4 h-4" />} className="h-[280px]">
+            <VisualizerPanel title="Global Variables" icon={<Variable className="w-4 h-4" />} className="h-full">
               <div className="space-y-2">
                 {currentStep && Object.entries(currentStep.variables).map(([key, val]) => (
                   <div key={key} className="flex items-center justify-between p-2 bg-muted/20 rounded-lg border border-border/50 font-code text-xs">
@@ -314,8 +314,8 @@ export default function JsEventFlow() {
           </div>
 
           {/* ROW 2: Web APIs, Task Queue, Microtask Queue */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 shrink-0">
-            <VisualizerPanel title="Web APIs" icon={<Globe className="w-4 h-4" />} badge="Browser" className="h-[220px]">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 flex-1 min-h-0">
+            <VisualizerPanel title="Web APIs" icon={<Globe className="w-4 h-4" />} badge="Browser" className="h-full">
               <div className="flex flex-col gap-2">
                 {currentStep?.webApis.map((api) => (
                   <div key={api.id} className="bg-secondary/5 border border-secondary/20 text-secondary px-4 py-2 rounded-xl text-xs font-bold flex items-center justify-between">
@@ -324,12 +324,12 @@ export default function JsEventFlow() {
                   </div>
                 ))}
                 {(!currentStep || currentStep.webApis.length === 0) && (
-                  <div className="h-[120px] flex items-center justify-center text-muted-foreground/30 text-xs italic">Idle</div>
+                  <div className="h-full flex items-center justify-center text-muted-foreground/30 text-xs italic">Idle</div>
                 )}
               </div>
             </VisualizerPanel>
 
-            <VisualizerPanel title="Task Queue" icon={<ListOrdered className="w-4 h-4 text-purple-500" />} badge="Macrotask" className="h-[220px]">
+            <VisualizerPanel title="Task Queue" icon={<ListOrdered className="w-4 h-4 text-purple-500" />} badge="Macrotask" className="h-full">
               <div className="flex flex-col gap-2">
                 {currentStep?.taskQueue.map((task, i) => (
                   <div key={i} className="bg-purple-500/5 border border-purple-500/20 text-purple-500 px-3 py-2 rounded-lg text-[11px] font-bold">
@@ -337,12 +337,12 @@ export default function JsEventFlow() {
                   </div>
                 ))}
                 {(!currentStep || currentStep.taskQueue.length === 0) && (
-                  <div className="h-[120px] flex items-center justify-center text-muted-foreground/30 text-xs italic">Empty</div>
+                  <div className="h-full flex items-center justify-center text-muted-foreground/30 text-xs italic">Empty</div>
                 )}
               </div>
             </VisualizerPanel>
 
-            <VisualizerPanel title="Microtask Queue" icon={<Zap className="w-4 h-4 text-amber-500" />} badge="Priority" className="h-[220px]">
+            <VisualizerPanel title="Microtask Queue" icon={<Zap className="w-4 h-4 text-amber-500" />} badge="Priority" className="h-full">
               <div className="flex flex-col gap-2">
                 {currentStep?.microtaskQueue.map((task, i) => (
                   <div key={i} className="bg-amber-500/5 border border-amber-500/20 text-amber-500 px-3 py-2 rounded-lg text-[11px] font-bold">
@@ -350,15 +350,15 @@ export default function JsEventFlow() {
                   </div>
                 ))}
                 {(!currentStep || currentStep.microtaskQueue.length === 0) && (
-                  <div className="h-[120px] flex items-center justify-center text-muted-foreground/30 text-xs italic">Empty</div>
+                  <div className="h-full flex items-center justify-center text-muted-foreground/30 text-xs italic">Empty</div>
                 )}
               </div>
             </VisualizerPanel>
           </div>
 
           {/* ROW 3: Step Explanation, Console Output */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 shrink-0">
-            <VisualizerPanel title="Step Explanation" icon={<Info className="w-4 h-4" />} className="h-[220px]">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 flex-1 min-h-0">
+            <VisualizerPanel title="Step Explanation" icon={<Info className="w-4 h-4" />} className="h-full">
               <div className="text-[13px] text-foreground leading-relaxed whitespace-pre-wrap font-medium">
                 {stepExplanations[currentStepIndex] || currentStep?.description || (
                   <div className="flex flex-col items-center justify-center h-full opacity-30 italic">
@@ -369,7 +369,7 @@ export default function JsEventFlow() {
               </div>
             </VisualizerPanel>
 
-            <VisualizerPanel title="Console Output" icon={<Terminal className="w-4 h-4" />} className="h-[220px]">
+            <VisualizerPanel title="Console Output" icon={<Terminal className="w-4 h-4" />} className="h-full">
               <div className="space-y-1 font-code text-xs text-emerald-400">
                 {currentStep ? (
                   currentStep.console.map((log, i) => (
@@ -378,7 +378,7 @@ export default function JsEventFlow() {
                     </div>
                   ))
                 ) : (
-                  <div className="text-muted-foreground/50 italic">Execute code to see output...</div>
+                  <div className="h-full flex items-center justify-center text-muted-foreground/50 italic">Execute code to see output...</div>
                 )}
               </div>
             </VisualizerPanel>
