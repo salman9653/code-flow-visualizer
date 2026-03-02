@@ -74,7 +74,7 @@ export default function LandingPage() {
           <div className="container mx-auto px-6 text-center">
             <Badge variant="outline" className="mb-6 py-1.5 px-4 border-primary/30 text-primary bg-primary/5 rounded-full animate-in fade-in slide-in-from-bottom-3 duration-700">
               <Sparkles className="w-3 h-3 mr-2" />
-              Powered by Gemini 2.5 Flash
+              Powered by Artificial Intelligence
             </Badge>
             
             <h1 className="text-5xl md:text-8xl font-black tracking-tighter mb-8 animate-in fade-in slide-in-from-bottom-4 duration-700 delay-100">
