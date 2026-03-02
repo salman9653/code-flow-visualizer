@@ -210,6 +210,15 @@ export default function JsEventFlow() {
     }
   }, [theme]);
 
+  const LANGUAGES: { id: Language; label: string }[] = [
+    { id: 'javascript', label: 'JavaScript' },
+    { id: 'typescript', label: 'TypeScript' },
+    { id: 'python', label: 'Python' },
+    { id: 'java', label: 'Java' },
+    { id: 'cpp', label: 'C++' },
+    { id: 'go', label: 'Go' },
+  ];
+
   return (
     <div className="h-screen bg-background flex flex-col overflow-hidden">
       {/* Header */}
@@ -254,15 +263,11 @@ export default function JsEventFlow() {
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
-                  <DropdownMenuItem onClick={() => handleLanguageChange('javascript')}>
-                    JavaScript
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => handleLanguageChange('python')}>
-                    Python
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => handleLanguageChange('java')}>
-                    Java
-                  </DropdownMenuItem>
+                  {LANGUAGES.map((lang) => (
+                    <DropdownMenuItem key={lang.id} onClick={() => handleLanguageChange(lang.id)}>
+                      {lang.label}
+                    </DropdownMenuItem>
+                  ))}
                 </DropdownMenuContent>
               </DropdownMenu>
             }
@@ -317,7 +322,7 @@ export default function JsEventFlow() {
               </div>
             </VisualizerPanel>
 
-            <VisualizerPanel title="Event Loop" icon={<RotateCcw className="w-4 h-4" />} className="h-full">
+            <VisualizerPanel title={language === 'go' ? 'Scheduler' : 'Event Loop'} icon={<RotateCcw className="w-4 h-4" />} className="h-full">
               <div className="h-full flex flex-col items-center justify-center">
                 <div className="relative w-20 h-20 mb-4">
                   <div className={cn("absolute inset-0 border-4 border-dashed rounded-full border-primary/20", currentStep?.eventLoopStatus !== 'Idle' && "animate-spin-slow")} />
@@ -348,7 +353,7 @@ export default function JsEventFlow() {
 
           {/* ROW 2: Web APIs, Task Queue, Microtask Queue */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 flex-1 min-h-0">
-            <VisualizerPanel title="Web APIs" icon={<Globe className="w-4 h-4" />} badge="Browser" className="h-full">
+            <VisualizerPanel title={language === 'go' ? 'Goroutines' : 'Web APIs'} icon={<Globe className="w-4 h-4" />} badge={language === 'go' ? 'Concurrent' : 'Browser'} className="h-full">
               <div className="flex flex-col gap-2">
                 {currentStep?.webApis.map((api) => (
                   <div key={api.id} className="bg-secondary/5 border border-secondary/20 text-secondary px-4 py-2 rounded-xl text-xs font-bold flex items-center justify-between">
@@ -362,7 +367,7 @@ export default function JsEventFlow() {
               </div>
             </VisualizerPanel>
 
-            <VisualizerPanel title="Task Queue" icon={<ListOrdered className="w-4 h-4 text-purple-500" />} badge="Macrotask" className="h-full">
+            <VisualizerPanel title={language === 'go' ? 'Run Queue' : 'Task Queue'} icon={<ListOrdered className="w-4 h-4 text-purple-500" />} badge={language === 'go' ? 'GRQ' : 'Macrotask'} className="h-full">
               <div className="flex flex-col gap-2">
                 {currentStep?.taskQueue.map((task, i) => (
                   <div key={i} className="bg-purple-500/5 border border-purple-500/20 text-purple-500 px-3 py-2 rounded-lg text-[11px] font-bold">
