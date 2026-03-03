@@ -20,7 +20,6 @@ import {
   Flame,
   Database,
   Network,
-  Mic2,
   Volume2
 } from 'lucide-react';
 import Link from 'next/link';
@@ -126,6 +125,11 @@ export default function VisualizerPage() {
       setCurrentStepIndex(step);
       setIsAutoplaying(false);
       setIsNarrating(false);
+      // Stop current audio if seeking
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current.currentTime = 0;
+      }
     }
   }, [trace.length]);
 
@@ -157,9 +161,16 @@ export default function VisualizerPage() {
     if (trace.length === 0) {
       handleRun();
     }
-    setIsNarrating(prev => !prev);
+    const newNarratingState = !isNarrating;
+    setIsNarrating(newNarratingState);
     setIsAutoplaying(false);
-  }, [trace.length, handleRun]);
+    
+    // Cleanup if stopping
+    if (!newNarratingState && audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+    }
+  }, [trace.length, handleRun, isNarrating]);
 
   const handleNarrateCurrentStep = async () => {
     const explanation = stepExplanations[currentStepIndex] || currentStep?.description;
@@ -167,15 +178,20 @@ export default function VisualizerPage() {
 
     setIsAudioLoading(true);
     try {
+      // Stop current playing audio
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current.currentTime = 0;
+      }
+
       const { media } = await narrateStep(explanation);
       if (audioRef.current) {
         audioRef.current.src = media;
-        audioRef.current.onended = () => {};
+        audioRef.current.onended = () => setIsAudioLoading(false);
         audioRef.current.play();
       }
     } catch (error) {
       console.error("Single step narration error:", error);
-    } finally {
       setIsAudioLoading(false);
     }
   };
@@ -183,7 +199,6 @@ export default function VisualizerPage() {
   // Audio Narration Logic (Teacher Mode)
   useEffect(() => {
     if (!isNarrating || currentStepIndex === -1) {
-      if (audioRef.current && isNarrating === false) audioRef.current.pause();
       return;
     }
 
@@ -197,6 +212,7 @@ export default function VisualizerPage() {
         if (audioRef.current) {
           audioRef.current.src = media;
           audioRef.current.onended = () => {
+            setIsAudioLoading(false);
             if (isNarrating) handleNext();
           };
           audioRef.current.play();
@@ -204,13 +220,19 @@ export default function VisualizerPage() {
       } catch (error) {
         console.error("Narration error:", error);
         setIsNarrating(false);
-      } finally {
         setIsAudioLoading(false);
       }
     };
 
     playStepAudio();
-  }, [isNarrating, currentStepIndex, stepExplanations, currentStep?.description, handleNext]);
+
+    // Cleanup when step changes or narration stops
+    return () => {
+      if (audioRef.current) {
+        audioRef.current.onended = null;
+      }
+    };
+  }, [isNarrating, currentStepIndex]); // Re-run whenever step or narration status changes
 
   const handleExplainFullCode = async () => {
     setIsModalOpen(true);
@@ -443,19 +465,21 @@ export default function VisualizerPage() {
               </div>
             </VisualizerPanel>
 
-            <VisualizerPanel title={isGo ? 'Scheduler' : 'Event Loop'} icon={<RotateCcw className="w-4 h-4" />}>
-              <div className="h-32 flex flex-col items-center justify-center">
-                <div className="relative w-12 h-12 mb-2">
-                  <div className={cn("absolute inset-0 border-2 border-dashed rounded-full border-primary/20", currentStep?.eventLoopStatus !== 'Idle' && "animate-spin-slow")} />
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <RotateCcw className={cn("w-4 h-4 text-primary transition-all duration-500", currentStep?.eventLoopStatus !== 'Idle' ? "opacity-100 scale-110" : "opacity-20")} />
+            {(isJsLike || isPython || isGo) && (
+              <VisualizerPanel title={isGo ? 'Scheduler' : 'Event Loop'} icon={<RotateCcw className="w-4 h-4" />}>
+                <div className="h-32 flex flex-col items-center justify-center">
+                  <div className="relative w-12 h-12 mb-2">
+                    <div className={cn("absolute inset-0 border-2 border-dashed rounded-full border-primary/20", currentStep?.eventLoopStatus !== 'Idle' && "animate-spin-slow")} />
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <RotateCcw className={cn("w-4 h-4 text-primary transition-all duration-500", currentStep?.eventLoopStatus !== 'Idle' ? "opacity-100 scale-110" : "opacity-20")} />
+                    </div>
                   </div>
+                  <Badge variant="outline" className="text-[9px] font-bold text-primary uppercase bg-primary/5">
+                    {currentStep?.eventLoopStatus || 'Standby'}
+                  </Badge>
                 </div>
-                <Badge variant="outline" className="text-[9px] font-bold text-primary uppercase bg-primary/5">
-                  {currentStep?.eventLoopStatus || 'Standby'}
-                </Badge>
-              </div>
-            </VisualizerPanel>
+              </VisualizerPanel>
+            )}
 
             <VisualizerPanel title="Variables" icon={<Variable className="w-4 h-4" />}>
               <div className="h-32 space-y-1 overflow-y-auto scrollbar-hide">
@@ -472,50 +496,52 @@ export default function VisualizerPage() {
             </VisualizerPanel>
           </div>
 
-          {/* ROW 2: QUEUES & WEB APIS */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 shrink-0">
-            <VisualizerPanel title={isGo ? 'Goroutines' : 'Web APIs'} icon={<Globe className="w-4 h-4" />} badge={isGo ? 'Concurrent' : 'Browser'}>
-              <div className="h-32 flex flex-col gap-1.5 overflow-y-auto scrollbar-hide">
-                {currentStep?.webApis.map((api) => (
-                  <div key={api.id} className="bg-secondary/5 border border-secondary/20 text-secondary px-3 py-1.5 rounded-lg text-[10px] font-bold flex items-center justify-between">
-                    <span>{api.label}</span>
-                    <div className="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse" />
-                  </div>
-                ))}
-                {(!currentStep || currentStep.webApis.length === 0) && (
-                  <div className="h-full flex items-center justify-center text-muted-foreground/30 text-[10px] italic">Idle</div>
-                )}
-              </div>
-            </VisualizerPanel>
+          {/* ROW 2: QUEUES & WEB APIS (Context Dependent) */}
+          {(isJsLike || isPython || isGo) && (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 shrink-0 animate-in fade-in duration-500">
+              <VisualizerPanel title={isGo ? 'Goroutines' : 'Web APIs'} icon={<Globe className="w-4 h-4" />} badge={isGo ? 'Concurrent' : 'Browser'}>
+                <div className="h-32 flex flex-col gap-1.5 overflow-y-auto scrollbar-hide">
+                  {currentStep?.webApis.map((api) => (
+                    <div key={api.id} className="bg-secondary/5 border border-secondary/20 text-secondary px-3 py-1.5 rounded-lg text-[10px] font-bold flex items-center justify-between">
+                      <span>{api.label}</span>
+                      <div className="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse" />
+                    </div>
+                  ))}
+                  {(!currentStep || currentStep.webApis.length === 0) && (
+                    <div className="h-full flex items-center justify-center text-muted-foreground/30 text-[10px] italic">Idle</div>
+                  )}
+                </div>
+              </VisualizerPanel>
 
-            <VisualizerPanel title={isGo ? 'Run Queue' : 'Task Queue'} icon={<ListOrdered className="w-4 h-4 text-purple-500" />} badge={isGo ? 'GRQ' : 'Macrotask'}>
-              <div className="h-32 flex flex-col gap-1.5 overflow-y-auto scrollbar-hide">
-                {currentStep?.taskQueue.map((task, i) => (
-                  <div key={i} className="bg-purple-500/5 border border-purple-500/20 text-purple-500 px-3 py-1.5 rounded-lg text-[10px] font-bold">
-                    {task}
-                  </div>
-                ))}
-                {(!currentStep || currentStep.taskQueue.length === 0) && (
-                  <div className="h-full flex items-center justify-center text-muted-foreground/30 text-[10px] italic">Empty</div>
-                )}
-              </div>
-            </VisualizerPanel>
+              <VisualizerPanel title={isGo ? 'Run Queue' : 'Task Queue'} icon={<ListOrdered className="w-4 h-4 text-purple-500" />} badge={isGo ? 'GRQ' : 'Macrotask'}>
+                <div className="h-32 flex flex-col gap-1.5 overflow-y-auto scrollbar-hide">
+                  {currentStep?.taskQueue.map((task, i) => (
+                    <div key={i} className="bg-purple-500/5 border border-purple-500/20 text-purple-500 px-3 py-1.5 rounded-lg text-[10px] font-bold">
+                      {task}
+                    </div>
+                  ))}
+                  {(!currentStep || currentStep.taskQueue.length === 0) && (
+                    <div className="h-full flex items-center justify-center text-muted-foreground/30 text-[10px] italic">Empty</div>
+                  )}
+                </div>
+              </VisualizerPanel>
 
-            <VisualizerPanel title="Microtask Queue" icon={<Zap className="w-4 h-4 text-amber-500" />} badge="Priority">
-              <div className="h-32 flex flex-col gap-1.5 overflow-y-auto scrollbar-hide">
-                {currentStep?.microtaskQueue.map((task, i) => (
-                  <div key={i} className="bg-amber-500/5 border border-amber-500/20 text-amber-500 px-3 py-1.5 rounded-lg text-[10px] font-bold">
-                    {task}
-                  </div>
-                ))}
-                {(!currentStep || currentStep.microtaskQueue.length === 0) && (
-                  <div className="h-full flex items-center justify-center text-muted-foreground/30 text-[10px] italic">Empty</div>
-                )}
-              </div>
-            </VisualizerPanel>
-          </div>
+              <VisualizerPanel title="Microtask Queue" icon={<Zap className="w-4 h-4 text-amber-500" />} badge="Priority">
+                <div className="h-32 flex flex-col gap-1.5 overflow-y-auto scrollbar-hide">
+                  {currentStep?.microtaskQueue.map((task, i) => (
+                    <div key={i} className="bg-amber-500/5 border border-amber-500/20 text-amber-500 px-3 py-1.5 rounded-lg text-[10px] font-bold">
+                      {task}
+                    </div>
+                  ))}
+                  {(!currentStep || currentStep.microtaskQueue.length === 0) && (
+                    <div className="h-full flex items-center justify-center text-muted-foreground/30 text-[10px] italic">Empty</div>
+                  )}
+                </div>
+              </VisualizerPanel>
+            </div>
+          )}
 
-          {/* ROW 3: ANALYSIS & SIMULATIONS */}
+          {/* ROW 3: ANALYSIS & SIMULATIONS (DENSE ROW) */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 shrink-0">
             <VisualizerPanel title="Flame Graph" icon={<Flame className="w-4 h-4 text-orange-500" />} className="h-44">
                <FlameGraph trace={trace} currentStepIndex={currentStepIndex} onSeek={handleSeek} />
