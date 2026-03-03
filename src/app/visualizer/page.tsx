@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
@@ -16,7 +17,8 @@ import {
   Variable,
   ChevronDown,
   ArrowLeft,
-  FileCode
+  FileCode,
+  Flame
 } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -24,6 +26,7 @@ import { Badge } from '@/components/ui/badge';
 import { VisualizerPanel } from '@/components/VisualizerPanel';
 import { ExecutionControls } from '@/components/ExecutionControls';
 import { AiCodeExplanationModal } from '@/components/AiCodeExplanationModal';
+import { FlameGraph } from '@/components/FlameGraph';
 import { generateTrace, RuntimeState, DEFAULT_SNIPPETS, Language, LANGUAGE_EXAMPLES } from '@/lib/simulator';
 import { explainTraceSteps } from '@/ai/flows/explain-trace-steps';
 import { explainFullCode, type ExplainFullCodeOutput } from '@/ai/flows/explain-full-code';
@@ -442,8 +445,12 @@ export default function VisualizerPage() {
             </VisualizerPanel>
           </div>
 
-          {/* ROW 3: Step AI Explanation, Console Output */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 flex-1 min-h-0">
+          {/* ROW 3: Flame Graph, Step AI Explanation, Console Output */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 flex-1 min-h-0">
+            <VisualizerPanel title="Flame Graph" icon={<Flame className="w-4 h-4 text-orange-500" />} badge="Stack Depth" className="h-full">
+              <FlameGraph trace={trace} currentStepIndex={currentStepIndex} onSeek={handleSeek} />
+            </VisualizerPanel>
+
             <VisualizerPanel title="Step AI Explanation" icon={<Info className="w-4 h-4" />} className="h-full">
               <div className="text-[13px] text-foreground leading-relaxed whitespace-pre-wrap font-medium">
                 {stepExplanations[currentStepIndex] || currentStep?.description || (
