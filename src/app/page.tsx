@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { 
   Zap, 
@@ -23,11 +23,25 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { Navbar } from '@/components/Navbar';
+import { motion, useScroll, useTransform } from 'framer-motion';
 
 export default function LandingPage() {
   const words = ["Execution", "Recursion", "Memory", "Async I/O", "Logic"];
   const [wordIndex, setWordIndex] = useState(0);
   const [isAnimating, setIsAnimating] = useState(false);
+
+  const containerRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ["start end", "end start"]
+  });
+
+  // Scale up from 0.8 to 1.0 as it approaches center
+  const scale = useTransform(scrollYProgress, [0, 0.4, 0.5], [0.85, 1, 1]);
+  // Tilt back as it passes the center
+  const rotateX = useTransform(scrollYProgress, [0.5, 0.8, 1], [0, 25, 45]);
+  const translateY = useTransform(scrollYProgress, [0.5, 1], [0, -100]);
+  const opacity = useTransform(scrollYProgress, [0, 0.2, 0.8, 1], [0.4, 1, 1, 0.4]);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -94,91 +108,96 @@ export default function LandingPage() {
               </a>
             </div>
 
-            {/* App Preview Mockup */}
-            <div className="mt-32 relative max-w-6xl mx-auto animate-in fade-in zoom-in-95 duration-1000 delay-500">
-              <div className="absolute -inset-2 bg-gradient-to-r from-primary/30 to-secondary/30 rounded-[3.5rem] blur-3xl opacity-40" />
-              <div className="relative bg-card border rounded-[3rem] shadow-2xl overflow-hidden aspect-[16/10] group border-white/10 flex flex-col">
-                {/* Browser Top Bar */}
-                <div className="h-14 bg-muted/40 flex items-center px-8 gap-2 border-b border-white/5 shrink-0">
-                  <div className="flex gap-1.5">
-                    <div className="w-3.5 h-3.5 rounded-full bg-destructive/50" />
-                    <div className="w-3.5 h-3.5 rounded-full bg-amber-500/50" />
-                    <div className="w-3.5 h-3.5 rounded-full bg-emerald-500/50" />
-                  </div>
-                  <div className="ml-8 flex-1 max-w-lg h-8 bg-background/40 rounded-full flex items-center px-6 gap-3 text-[11px] text-muted-foreground/60 font-code border border-white/5">
-                    <Globe className="w-3.5 h-3.5" />
-                    codeflow.visualizer/v2/js-runtime
-                  </div>
-                </div>
-
-                {/* Mock Visualizer Content */}
-                <div className="flex-1 p-8 flex gap-8 overflow-hidden bg-background">
-                  {/* Editor */}
-                  <div className="w-[38%] bg-muted/10 rounded-[2rem] border border-white/5 p-6 font-code text-[12px] leading-relaxed text-left relative overflow-hidden">
-                    <div className="text-purple-400">async <span className="text-blue-400">function</span> <span className="text-yellow-400">fetchData</span>() {"{"}</div>
-                    <div className="pl-4 text-purple-400">const <span className="text-gray-300">res =</span> await <span className="text-emerald-400">api.get</span>("/user");</div>
-                    <div className="pl-4 text-blue-400">console<span className="text-gray-400">.</span><span className="text-yellow-400">log</span>(<span className="text-orange-300">"Data ready!"</span>);</div>
-                    <div className="text-gray-400">{"}"}</div>
-                    <div className="mt-2 text-blue-400">fetchData();</div>
-                    
-                    <div className="absolute left-0 top-[32px] right-0 h-7 bg-primary/15 border-l-4 border-primary" />
-                    <div className="absolute left-3 top-[40px] w-2.5 h-2.5 rounded-full bg-primary animate-pulse shadow-[0_0_15px_rgba(94,154,255,1)]" />
+            {/* App Preview Mockup with Scroll Animation */}
+            <div ref={containerRef} className="mt-32 relative max-w-6xl mx-auto perspective-[1000px]">
+              <motion.div 
+                style={{ scale, rotateX, translateY, opacity }}
+                className="relative"
+              >
+                <div className="absolute -inset-2 bg-gradient-to-r from-primary/30 to-secondary/30 rounded-[3.5rem] blur-3xl opacity-40" />
+                <div className="relative bg-card border rounded-[3rem] shadow-2xl overflow-hidden aspect-[16/10] group border-white/10 flex flex-col">
+                  {/* Browser Top Bar */}
+                  <div className="h-14 bg-muted/40 flex items-center px-8 gap-2 border-b border-white/5 shrink-0">
+                    <div className="flex gap-1.5">
+                      <div className="w-3.5 h-3.5 rounded-full bg-destructive/50" />
+                      <div className="w-3.5 h-3.5 rounded-full bg-amber-500/50" />
+                      <div className="w-3.5 h-3.5 rounded-full bg-emerald-500/50" />
+                    </div>
+                    <div className="ml-8 flex-1 max-w-lg h-8 bg-background/40 rounded-full flex items-center px-6 gap-3 text-[11px] text-muted-foreground/60 font-code border border-white/5">
+                      <Globe className="w-3.5 h-3.5" />
+                      codeflow.visualizer/v2/js-runtime
+                    </div>
                   </div>
 
-                  {/* Visualization */}
-                  <div className="flex-1 flex flex-col gap-6">
-                    <div className="grid grid-cols-3 gap-6">
-                      <div className="h-28 bg-muted/20 rounded-2xl border border-white/5 p-4 flex flex-col gap-2">
-                        <div className="text-[9px] font-black uppercase tracking-widest opacity-30">Stack</div>
-                        <div className="bg-primary/20 text-primary border border-primary/30 rounded-lg px-3 py-2 text-[10px] font-bold">main()</div>
+                  {/* Mock Visualizer Content */}
+                  <div className="flex-1 p-8 flex gap-8 overflow-hidden bg-background">
+                    {/* Editor */}
+                    <div className="w-[38%] bg-muted/10 rounded-[2rem] border border-white/5 p-6 font-code text-[12px] leading-relaxed text-left relative overflow-hidden">
+                      <div className="text-purple-400">async <span className="text-blue-400">function</span> <span className="text-yellow-400">fetchData</span>() {"{"}</div>
+                      <div className="pl-4 text-purple-400">const <span className="text-gray-300">res =</span> await <span className="text-emerald-400">api.get</span>("/user");</div>
+                      <div className="pl-4 text-blue-400">console<span className="text-gray-400">.</span><span className="text-yellow-400">log</span>(<span className="text-orange-300">"Data ready!"</span>);</div>
+                      <div className="text-gray-400">{"}"}</div>
+                      <div className="mt-2 text-blue-400">fetchData();</div>
+                      
+                      <div className="absolute left-0 top-[32px] right-0 h-7 bg-primary/15 border-l-4 border-primary" />
+                      <div className="absolute left-3 top-[40px] w-2.5 h-2.5 rounded-full bg-primary animate-pulse shadow-[0_0_15px_rgba(94,154,255,1)]" />
+                    </div>
+
+                    {/* Visualization */}
+                    <div className="flex-1 flex flex-col gap-6">
+                      <div className="grid grid-cols-3 gap-6">
+                        <div className="h-28 bg-muted/20 rounded-2xl border border-white/5 p-4 flex flex-col gap-2">
+                          <div className="text-[9px] font-black uppercase tracking-widest opacity-30">Stack</div>
+                          <div className="bg-primary/20 text-primary border border-primary/30 rounded-lg px-3 py-2 text-[10px] font-bold">main()</div>
+                        </div>
+                        <div className="h-28 bg-muted/20 rounded-2xl border border-white/5 p-4 flex flex-col items-center justify-center gap-2">
+                          <RotateCcw className="w-6 h-6 text-primary animate-spin-slow" />
+                          <div className="text-[9px] font-black tracking-widest opacity-30 uppercase">Event Loop</div>
+                          <div className="px-3 py-1 bg-primary/10 text-primary text-[8px] rounded-full font-black">POLLING</div>
+                        </div>
+                        <div className="h-28 bg-muted/20 rounded-2xl border border-white/5 p-4 flex flex-col gap-2">
+                          <div className="text-[9px] font-black opacity-30 uppercase tracking-widest">Variables</div>
+                          <div className="flex justify-between text-[10px] font-code opacity-70">
+                            <span className="text-secondary font-bold">userId</span>
+                            <span className="text-emerald-400">101</span>
+                          </div>
+                        </div>
                       </div>
-                      <div className="h-28 bg-muted/20 rounded-2xl border border-white/5 p-4 flex flex-col items-center justify-center gap-2">
-                        <RotateCcw className="w-6 h-6 text-primary animate-spin-slow" />
-                        <div className="text-[9px] font-black tracking-widest opacity-30 uppercase">Event Loop</div>
-                        <div className="px-3 py-1 bg-primary/10 text-primary text-[8px] rounded-full font-black">POLLING</div>
-                      </div>
-                      <div className="h-28 bg-muted/20 rounded-2xl border border-white/5 p-4 flex flex-col gap-2">
-                        <div className="text-[9px] font-black opacity-30 uppercase tracking-widest">Variables</div>
-                        <div className="flex justify-between text-[10px] font-code opacity-70">
-                          <span className="text-secondary font-bold">userId</span>
-                          <span className="text-emerald-400">101</span>
+
+                      <div className="h-40 bg-muted/10 rounded-2xl border border-white/5 p-4 flex flex-col gap-3">
+                        <div className="text-[9px] font-black uppercase tracking-widest opacity-30">Flame Graph</div>
+                        <div className="flex-1 flex items-end gap-1">
+                          {[40, 70, 45, 90, 60, 100, 30, 80, 55, 95, 20, 75, 40, 60, 85].map((h, i) => (
+                            <div key={i} className="flex-1 bg-secondary/20 border-t border-secondary/40 rounded-t-md" style={{ height: `${h}%` }} />
+                          ))}
                         </div>
                       </div>
                     </div>
+                  </div>
 
-                    <div className="h-40 bg-muted/10 rounded-2xl border border-white/5 p-4 flex flex-col gap-3">
-                      <div className="text-[9px] font-black uppercase tracking-widest opacity-30">Flame Graph</div>
-                      <div className="flex-1 flex items-end gap-1">
-                        {[40, 70, 45, 90, 60, 100, 30, 80, 55, 95, 20, 75, 40, 60, 85].map((h, i) => (
-                          <div key={i} className="flex-1 bg-secondary/20 border-t border-secondary/40 rounded-t-md" style={{ height: `${h}%` }} />
-                        ))}
+                  {/* Bottom Bar */}
+                  <div className="h-20 bg-muted/30 border-t border-white/5 flex items-center px-12 justify-between shrink-0">
+                    <div className="flex gap-6 items-center">
+                      <div className="w-10 h-10 rounded-xl bg-emerald-500/20 flex items-center justify-center text-emerald-500 shadow-lg shadow-emerald-500/10"><Play className="w-5 h-5 fill-current" /></div>
+                      <div className="flex flex-col">
+                        <div className="font-code text-[11px] font-black tracking-tighter">STEP 12 / 45</div>
+                        <div className="text-[8px] opacity-40 font-black uppercase tracking-widest">Execution Active</div>
+                      </div>
+                    </div>
+                    <div className="flex-1 max-md:hidden h-2 bg-muted rounded-full mx-14 relative overflow-hidden">
+                      <div className="absolute inset-0 js-flow-gradient w-[40%] rounded-full shadow-[0_0_20px_rgba(94,154,255,0.6)]" />
+                    </div>
+                    <div className="flex gap-5">
+                      <div className="px-5 py-2 rounded-xl bg-secondary/10 text-secondary text-[11px] font-black border border-secondary/20 flex items-center gap-3">
+                        <Mic2 className="w-4 h-4" /> TEACHER MODE
+                      </div>
+                      <div className="px-5 py-2 rounded-xl js-flow-gradient text-white text-[11px] font-black border-none shadow-xl shadow-primary/20">
+                        AI EXPLAIN
                       </div>
                     </div>
                   </div>
                 </div>
-
-                {/* Bottom Bar */}
-                <div className="h-20 bg-muted/30 border-t border-white/5 flex items-center px-12 justify-between shrink-0">
-                  <div className="flex gap-6 items-center">
-                    <div className="w-10 h-10 rounded-xl bg-emerald-500/20 flex items-center justify-center text-emerald-500 shadow-lg shadow-emerald-500/10"><Play className="w-5 h-5 fill-current" /></div>
-                    <div className="flex flex-col">
-                      <div className="font-code text-[11px] font-black tracking-tighter">STEP 12 / 45</div>
-                      <div className="text-[8px] opacity-40 font-black uppercase tracking-widest">Execution Active</div>
-                    </div>
-                  </div>
-                  <div className="flex-1 max-md:hidden h-2 bg-muted rounded-full mx-14 relative overflow-hidden">
-                    <div className="absolute inset-0 js-flow-gradient w-[40%] rounded-full shadow-[0_0_20px_rgba(94,154,255,0.6)]" />
-                  </div>
-                  <div className="flex gap-5">
-                    <div className="px-5 py-2 rounded-xl bg-secondary/10 text-secondary text-[11px] font-black border border-secondary/20 flex items-center gap-3">
-                      <Mic2 className="w-4 h-4" /> TEACHER MODE
-                    </div>
-                    <div className="px-5 py-2 rounded-xl js-flow-gradient text-white text-[11px] font-black border-none shadow-xl shadow-primary/20">
-                      AI EXPLAIN
-                    </div>
-                  </div>
-                </div>
-              </div>
+              </motion.div>
             </div>
           </div>
         </section>
