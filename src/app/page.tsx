@@ -37,11 +37,12 @@ export default function LandingPage() {
   });
 
   // Scale up from 0.8 to 1.0 as it approaches center
-  const scale = useTransform(scrollYProgress, [0, 0.4, 0.5], [0.85, 1, 1]);
-  // Tilt back as it passes the center
-  const rotateX = useTransform(scrollYProgress, [0.5, 0.8, 1], [0, 25, 45]);
-  const translateY = useTransform(scrollYProgress, [0.5, 1], [0, -100]);
-  const opacity = useTransform(scrollYProgress, [0, 0.2, 0.8, 1], [0.4, 1, 1, 0.4]);
+  const scale = useTransform(scrollYProgress, [0, 0.3, 0.5], [0.8, 1, 1]);
+  // Dramatic tilt back as it passes the center
+  const rotateX = useTransform(scrollYProgress, [0.5, 0.8, 1], [0, 45, 75]);
+  // Move it away as it tilts
+  const translateY = useTransform(scrollYProgress, [0.5, 1], [0, -200]);
+  const opacity = useTransform(scrollYProgress, [0, 0.2, 0.8, 1], [0.4, 1, 1, 0.2]);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -109,12 +110,12 @@ export default function LandingPage() {
             </div>
 
             {/* App Preview Mockup with Scroll Animation */}
-            <div ref={containerRef} className="mt-32 relative max-w-6xl mx-auto perspective-[1000px]">
+            <div ref={containerRef} className="mt-32 relative max-w-6xl mx-auto perspective-[1200px]">
               <motion.div 
                 style={{ scale, rotateX, translateY, opacity }}
-                className="relative"
+                className="relative origin-top"
               >
-                <div className="absolute -inset-2 bg-gradient-to-r from-primary/30 to-secondary/30 rounded-[3.5rem] blur-3xl opacity-40" />
+                <div className="absolute -inset-4 bg-gradient-to-r from-primary/30 to-secondary/30 rounded-[4rem] blur-[100px] opacity-40" />
                 <div className="relative bg-card border rounded-[3rem] shadow-2xl overflow-hidden aspect-[16/10] group border-white/10 flex flex-col">
                   {/* Browser Top Bar */}
                   <div className="h-14 bg-muted/40 flex items-center px-8 gap-2 border-b border-white/5 shrink-0">
