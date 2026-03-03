@@ -9,22 +9,18 @@ import {
   Terminal, 
   Code2, 
   Info,
-  Moon,
-  Sun,
-  Monitor,
   RotateCcw,
   Variable,
   ChevronDown,
-  ArrowLeft,
   FileCode,
   Flame,
   Database,
   Network,
   Volume2
 } from 'lucide-react';
-import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Navbar } from '@/components/Navbar';
 import { VisualizerPanel } from '@/components/VisualizerPanel';
 import { ExecutionControls } from '@/components/ExecutionControls';
 import { AiCodeExplanationModal } from '@/components/AiCodeExplanationModal';
@@ -52,7 +48,6 @@ export default function VisualizerPage() {
   const [isExplainingFullCode, setIsExplainingFullCode] = useState(false);
   const [fullCodeExplanation, setFullCodeExplanation] = useState<ExplainFullCodeOutput | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [theme, setTheme] = useState<'dark' | 'light' | 'system'>('dark');
   
   const [isAutoplaying, setIsAutoplaying] = useState(false);
   const [playbackSpeed, setPlaybackSpeed] = useState(1);
@@ -232,7 +227,7 @@ export default function VisualizerPage() {
         audioRef.current.onended = null;
       }
     };
-  }, [isNarrating, currentStepIndex]); // Re-run whenever step or narration status changes
+  }, [isNarrating, currentStepIndex]); 
 
   const handleExplainFullCode = async () => {
     setIsModalOpen(true);
@@ -314,18 +309,6 @@ export default function VisualizerPage() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [handleRun, handleToggleAutoplay, handleNext, handlePrev, handleReset]);
 
-  useEffect(() => {
-    const root = window.document.documentElement;
-    if (theme === 'dark') {
-      root.classList.add('dark');
-    } else if (theme === 'light') {
-      root.classList.remove('dark');
-    } else {
-      const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      root.classList.toggle('dark', systemDark);
-    }
-  }, [theme]);
-
   const LANGUAGES: { id: Language; label: string }[] = [
     { id: 'javascript', label: 'JavaScript' },
     { id: 'typescript', label: 'TypeScript' },
@@ -339,36 +322,7 @@ export default function VisualizerPage() {
 
   return (
     <div className="h-screen bg-background flex flex-col overflow-hidden">
-      <header className="border-b px-6 py-3 flex items-center justify-between z-40 bg-background/80 backdrop-blur-md shrink-0">
-        <div className="flex items-center gap-4">
-          <Link href="/">
-            <Button variant="ghost" size="icon" className="rounded-full">
-              <ArrowLeft className="w-5 h-5" />
-            </Button>
-          </Link>
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 js-flow-gradient rounded-lg flex items-center justify-center text-white shadow-lg shadow-primary/20">
-              <Zap className="w-5 h-5 fill-current" />
-            </div>
-            <h1 className="text-xl font-bold tracking-tight">CodeFlow <span className="text-primary">Visualizer</span></h1>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-4">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="rounded-full">
-                {theme === 'dark' ? <Moon className="w-5 h-5" /> : theme === 'light' ? <Sun className="w-5 h-5" /> : <Monitor className="w-5 h-5" />}
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem onClick={() => setTheme('light')}>Light</DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setTheme('dark')}>Dark</DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setTheme('system')}>System</DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-      </header>
+      <Navbar showAuthButtons={false} />
 
       <main className="flex-1 container max-w-[1800px] mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 overflow-hidden">
         
@@ -633,7 +587,6 @@ export default function VisualizerPage() {
         isLoading={isExplainingFullCode}
       />
 
-      {/* Hidden Audio element for TTS */}
       <audio ref={audioRef} className="hidden" />
     </div>
   );

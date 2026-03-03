@@ -4,12 +4,9 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { 
   Zap, 
-  Code2, 
-  Layers, 
   Globe, 
   Terminal, 
   Cpu, 
-  Sparkles,
   ArrowRight,
   CheckCircle2,
   Play,
@@ -18,26 +15,17 @@ import {
   Database,
   Flame,
   MousePointer2,
-  Github,
-  Moon,
-  Sun,
-  Monitor
+  Github
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
-import { 
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger 
-} from '@/components/ui/dropdown-menu';
+import { Navbar } from '@/components/Navbar';
 
 export default function LandingPage() {
   const words = ["Execution", "Recursion", "Memory", "Async I/O", "Logic"];
   const [wordIndex, setWordIndex] = useState(0);
   const [isAnimating, setIsAnimating] = useState(false);
-  const [theme, setTheme] = useState<'dark' | 'light' | 'system'>('dark');
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -50,67 +38,9 @@ export default function LandingPage() {
     return () => clearInterval(interval);
   }, []);
 
-  useEffect(() => {
-    const root = window.document.documentElement;
-    if (theme === 'dark') {
-      root.classList.add('dark');
-    } else if (theme === 'light') {
-      root.classList.remove('dark');
-    } else {
-      const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      root.classList.toggle('dark', systemDark);
-    }
-  }, [theme]);
-
   return (
     <div className="min-h-screen bg-background flex flex-col overflow-x-hidden">
-      {/* Navigation */}
-      <nav className="border-b bg-background/50 backdrop-blur-xl sticky top-0 z-50">
-        <div className="container mx-auto px-6 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 js-flow-gradient rounded-lg flex items-center justify-center text-white shadow-lg shadow-primary/20">
-              <Zap className="w-5 h-5 fill-current" />
-            </div>
-            <span className="text-xl font-bold tracking-tight">CodeFlow <span className="text-primary">Visualizer</span></span>
-          </div>
-          
-          <div className="hidden lg:flex items-center gap-8 text-sm font-medium text-muted-foreground">
-            <a href="/" className="text-primary">Home</a>
-            <a href="#features" className="hover:text-primary transition-colors">Features</a>
-            <Link href="/visualizer" className="hover:text-primary transition-colors">Visualizer</Link>
-            <a href="#" className="hover:text-primary transition-colors">About</a>
-            <a href="#" className="hover:text-primary transition-colors">Pricing</a>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="rounded-full">
-                  {theme === 'dark' ? <Moon className="w-4 h-4" /> : theme === 'light' ? <Sun className="w-4 h-4" /> : <Monitor className="w-4 h-4" />}
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={() => setTheme('light')}>Light</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setTheme('dark')}>Dark</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setTheme('system')}>System</DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-
-            <div className="h-6 w-px bg-border mx-2" />
-            
-            <Link href="/visualizer">
-              <Button variant="ghost" size="sm" className="font-semibold px-4">
-                Sign In
-              </Button>
-            </Link>
-            <Link href="/visualizer">
-              <Button size="sm" className="js-flow-gradient text-white border-none shadow-lg shadow-primary/20 font-bold px-6">
-                Sign Up
-              </Button>
-            </Link>
-          </div>
-        </div>
-      </nav>
+      <Navbar />
 
       <main className="flex-1">
         {/* Hero Section */}
@@ -160,7 +90,7 @@ export default function LandingPage() {
               </a>
             </div>
 
-            {/* Redesigned App Preview Mockup (Reflecting 4-row structure) */}
+            {/* Redesigned App Preview Mockup */}
             <div className="mt-24 relative max-w-6xl mx-auto animate-in fade-in zoom-in-95 duration-1000 delay-500">
               <div className="absolute -inset-1 bg-gradient-to-r from-primary/30 to-secondary/30 rounded-[3rem] blur-2xl opacity-40" />
               <div className="relative bg-card border rounded-[2.5rem] shadow-2xl overflow-hidden aspect-[16/10] group border-white/10 flex flex-col">
@@ -188,14 +118,12 @@ export default function LandingPage() {
                     <div className="mt-4 text-blue-400">fetchData();</div>
                     <div className="mt-2 text-blue-400">setTimeout<span className="text-gray-400">(() ={">"} ... , </span><span className="text-orange-400">2000</span><span className="text-gray-400">);</span></div>
                     
-                    {/* Floating Active Line Indicator */}
                     <div className="absolute left-0 top-[28px] right-0 h-6 bg-primary/10 border-l-2 border-primary" />
                     <div className="absolute left-2 top-[34px] w-2 h-2 rounded-full bg-primary animate-pulse shadow-[0_0_10px_rgba(94,154,255,1)]" />
                   </div>
 
                   {/* Mock Visualization Side */}
                   <div className="flex-1 flex flex-col gap-4 overflow-hidden">
-                    {/* Row 1: Core */}
                     <div className="grid grid-cols-3 gap-4">
                       <div className="h-24 bg-muted/20 rounded-xl border border-white/5 p-3 flex flex-col gap-2">
                         <div className="text-[8px] font-black uppercase opacity-30">Stack</div>
@@ -215,7 +143,6 @@ export default function LandingPage() {
                       </div>
                     </div>
 
-                    {/* Row 2: Analysis (Flame Graph Mock) */}
                     <div className="h-32 bg-muted/10 rounded-xl border border-white/5 p-3 flex flex-col gap-2">
                       <div className="text-[8px] font-black uppercase opacity-30">Flame Graph</div>
                       <div className="flex-1 flex items-end gap-0.5">
@@ -225,7 +152,6 @@ export default function LandingPage() {
                       </div>
                     </div>
 
-                    {/* Row 3: Network / Heap */}
                     <div className="h-32 bg-muted/5 rounded-xl border border-white/5 p-4 flex items-center justify-between gap-4">
                       <div className="w-10 h-10 rounded-lg bg-primary/20 flex items-center justify-center"><Globe className="w-5 h-5 text-primary" /></div>
                       <div className="flex-1 h-1 bg-muted/20 rounded-full relative">
