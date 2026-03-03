@@ -161,10 +161,29 @@ export default function VisualizerPage() {
     setIsAutoplaying(false);
   }, [trace.length, handleRun]);
 
-  // Audio Narration Logic
+  const handleNarrateCurrentStep = async () => {
+    const explanation = stepExplanations[currentStepIndex] || currentStep?.description;
+    if (!explanation || isAudioLoading) return;
+
+    setIsAudioLoading(true);
+    try {
+      const { media } = await narrateStep(explanation);
+      if (audioRef.current) {
+        audioRef.current.src = media;
+        audioRef.current.onended = () => {};
+        audioRef.current.play();
+      }
+    } catch (error) {
+      console.error("Single step narration error:", error);
+    } finally {
+      setIsAudioLoading(false);
+    }
+  };
+
+  // Audio Narration Logic (Teacher Mode)
   useEffect(() => {
     if (!isNarrating || currentStepIndex === -1) {
-      if (audioRef.current) audioRef.current.pause();
+      if (audioRef.current && isNarrating === false) audioRef.current.pause();
       return;
     }
 
@@ -513,7 +532,23 @@ export default function VisualizerPage() {
 
           {/* ROW 4: AI & CONSOLE (EQUAL WIDTH) */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 flex-1 overflow-hidden min-h-0">
-            <VisualizerPanel title="Step AI Explanation" icon={<Info className="w-4 h-4" />} className="h-full">
+            <VisualizerPanel 
+              title="Step AI Explanation" 
+              icon={<Info className="w-4 h-4" />} 
+              className="h-full"
+              headerExtra={
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-6 w-6 rounded-full"
+                  onClick={handleNarrateCurrentStep}
+                  disabled={isAutoplaying || isNarrating || currentStepIndex === -1}
+                  title="Narrate this step"
+                >
+                  <Volume2 className={cn("w-3 h-3", isAudioLoading && "animate-pulse")} />
+                </Button>
+              }
+            >
               <div className="text-[11px] text-foreground leading-relaxed whitespace-pre-wrap font-medium flex flex-col h-full">
                 {isAudioLoading && (
                   <div className="flex items-center gap-2 mb-2 text-primary font-bold animate-pulse">

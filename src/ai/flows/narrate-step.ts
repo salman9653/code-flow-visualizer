@@ -32,12 +32,12 @@ const narrateStepFlow = ai.defineFlow(
         responseModalities: ['AUDIO'],
         speechConfig: {
           voiceConfig: {
-            // Using Algenib which is a high-quality neutral-to-warm voice
+            // Using Algenib which is a high-quality female/neutral professional voice
             prebuiltVoiceConfig: { voiceName: 'Algenib' },
           },
         },
       },
-      prompt: `You are a friendly and expert programming teacher. Narrate the following runtime step explanation clearly and at a moderate pace: ${text}`,
+      prompt: `You are a friendly and expert female programming teacher. Narrate the following runtime step explanation clearly and at a moderate pace, as if you are teaching a student: ${text}`,
     });
 
     if (!media) {
