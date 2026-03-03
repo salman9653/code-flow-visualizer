@@ -15,7 +15,8 @@ import {
   RotateCcw,
   Variable,
   ChevronDown,
-  ArrowLeft
+  ArrowLeft,
+  FileCode
 } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -23,7 +24,7 @@ import { Badge } from '@/components/ui/badge';
 import { VisualizerPanel } from '@/components/VisualizerPanel';
 import { ExecutionControls } from '@/components/ExecutionControls';
 import { AiCodeExplanationModal } from '@/components/AiCodeExplanationModal';
-import { generateTrace, RuntimeState, DEFAULT_SNIPPETS, Language } from '@/lib/simulator';
+import { generateTrace, RuntimeState, DEFAULT_SNIPPETS, Language, LANGUAGE_EXAMPLES } from '@/lib/simulator';
 import { explainTraceSteps } from '@/ai/flows/explain-trace-steps';
 import { explainFullCode, type ExplainFullCodeOutput } from '@/ai/flows/explain-full-code';
 import { cn } from '@/lib/utils';
@@ -146,6 +147,12 @@ export default function VisualizerPage() {
     setFullCodeExplanation(null);
   };
 
+  const handleExampleSelect = (exampleCode: string) => {
+    setCode(exampleCode);
+    handleReset();
+    setFullCodeExplanation(null);
+  };
+
   // Autoplay logic
   useEffect(() => {
     if (isAutoplaying) {
@@ -221,6 +228,8 @@ export default function VisualizerPage() {
     { id: 'go', label: 'Go' },
   ];
 
+  const currentExamples = LANGUAGE_EXAMPLES[language] || [];
+
   return (
     <div className="h-screen bg-background flex flex-col overflow-hidden">
       {/* Header */}
@@ -264,21 +273,43 @@ export default function VisualizerPage() {
             icon={<Code2 className="w-4 h-4" />} 
             className="flex-1"
             headerExtra={
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="outline" size="sm" className="h-7 text-[10px] font-bold gap-2 bg-background/50 border-border/50">
-                    {language.toUpperCase()}
-                    <ChevronDown className="w-3 h-3 opacity-50" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  {LANGUAGES.map((lang) => (
-                    <DropdownMenuItem key={lang.id} onClick={() => handleLanguageChange(lang.id)}>
-                      {lang.label}
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
+              <div className="flex items-center gap-2">
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="outline" size="sm" className="h-7 text-[10px] font-bold gap-2 bg-background/50 border-border/50">
+                      <FileCode className="w-3 h-3 opacity-50" />
+                      EXAMPLES
+                      <ChevronDown className="w-3 h-3 opacity-50" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-48">
+                    {currentExamples.map((example) => (
+                      <DropdownMenuItem key={example.id} onClick={() => handleExampleSelect(example.code)}>
+                        {example.label}
+                      </DropdownMenuItem>
+                    ))}
+                    {currentExamples.length === 0 && (
+                      <DropdownMenuItem disabled>No examples yet</DropdownMenuItem>
+                    )}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="outline" size="sm" className="h-7 text-[10px] font-bold gap-2 bg-background/50 border-border/50">
+                      {language.toUpperCase()}
+                      <ChevronDown className="w-3 h-3 opacity-50" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    {LANGUAGES.map((lang) => (
+                      <DropdownMenuItem key={lang.id} onClick={() => handleLanguageChange(lang.id)}>
+                        {lang.label}
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
             }
           >
             <div className="relative h-full flex flex-col font-code overflow-hidden">
