@@ -54,10 +54,12 @@ export default function LandingPage() {
           </div>
 
           <div className="container mx-auto px-6 text-center">
-            <div className="inline-flex items-center gap-2 mb-10 p-1.5 pr-6 rounded-full border border-primary/20 bg-primary/5 group hover:border-primary/40 transition-all cursor-default">
-              <Badge className="rounded-full px-4 py-1 js-flow-gradient border-none text-white font-black text-[10px] tracking-widest uppercase">PRO</Badge>
-              <span className="text-xs font-black uppercase tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary">
-                Interactive JS Runtime & Event Loop Visualizer
+            <div className="inline-flex items-center gap-3 mb-10 p-1.5 pr-8 rounded-full border border-primary/20 bg-primary/5 group hover:border-primary/40 transition-all cursor-default">
+              <div className="rounded-full p-2 js-flow-gradient text-white shadow-lg shadow-primary/20">
+                <Sparkles className="w-3.5 h-3.5 animate-pulse" />
+              </div>
+              <span className="text-[10px] md:text-xs font-black uppercase tracking-[0.2em] text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary">
+                AI-Powered High-Fidelity Runtime Simulator
               </span>
             </div>
             
