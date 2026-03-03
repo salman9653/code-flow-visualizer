@@ -15,7 +15,9 @@ import {
   Database,
   Flame,
   MousePointer2,
-  Github
+  Github,
+  HelpCircle,
+  Sparkles
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -55,7 +57,7 @@ export default function LandingPage() {
             <div className="inline-flex items-center gap-2 mb-10 p-1.5 pr-6 rounded-full border border-primary/20 bg-primary/5 group hover:border-primary/40 transition-all cursor-default">
               <Badge className="rounded-full px-4 py-1 js-flow-gradient border-none text-white font-black text-[10px] tracking-widest uppercase">NEW</Badge>
               <span className="text-xs font-black uppercase tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary">
-                AI-Powered Code Visualizer v2.0 is live
+                AI "What If?" Analysis & Narration v2.0
               </span>
             </div>
             
@@ -200,6 +202,13 @@ export default function LandingPage() {
                   bg: "bg-blue-500/10"
                 },
                 {
+                  title: "AI 'What If?' Analysis",
+                  desc: "Simulate hypothetical changes to your code without editing it to see how the trace would change.",
+                  icon: HelpCircle,
+                  color: "text-purple-500",
+                  bg: "bg-purple-500/10"
+                },
+                {
                   title: "Time-Travel Debugging",
                   desc: "Click anywhere on the execution timeline to jump the entire memory state back or forward in time.",
                   icon: MousePointer2,
@@ -226,13 +235,6 @@ export default function LandingPage() {
                   icon: Database,
                   color: "text-primary",
                   bg: "bg-primary/10"
-                },
-                {
-                  title: "Context-Aware UI",
-                  desc: "The interface adapts automatically to your language, rebranding for JS Event Loops or Go Schedulers.",
-                  icon: Cpu,
-                  color: "text-purple-500",
-                  bg: "bg-purple-500/10"
                 }
               ].map((feature, i) => (
                 <div key={i} className="group p-10 bg-card border border-white/5 rounded-[3rem] hover:border-primary/50 hover:shadow-[0_0_80px_rgba(94,154,255,0.1)] transition-all duration-500">

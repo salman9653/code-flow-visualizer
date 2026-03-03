@@ -1,6 +1,6 @@
 # CodeFlow Visualizer v2.0 🚀
 
-**CodeFlow Visualizer** is a high-performance, interactive programming runtime simulator designed to help developers visualize exactly how code executes across different languages. Now powered by **Gemini 2.5**, it features a fully interactive "Teacher Mode" and deep architectural analysis.
+**CodeFlow Visualizer** is a high-performance, interactive programming runtime simulator designed to help developers visualize exactly how code executes across different languages. Now powered by **Gemini 2.5**, it features a fully interactive "Teacher Mode", hypothetical "What If?" analysis, and deep architectural insights.
 
 ## ✨ Advanced Features
 
@@ -8,6 +8,11 @@
 - **High-Quality TTS**: Uses Genkit's Text-to-Speech to have an expert female teacher narrate the execution flow.
 - **Synchronized Playback**: The simulator automatically waits for the teacher to finish explaining a step before moving to the next.
 - **On-Demand Narration**: Click the speaker icon in the AI explanation panel to hear a specific step narrated during manual study.
+
+### 🧪 AI "What If?" Analysis
+- **Hypothetical Simulation**: Ask "What happens if I change line 4 to a Promise?" or "What if this was a recursive call?".
+- **Immediate Feedback**: AI simulates the resulting trace and explains the behavioral shift without you needing to modify your actual code.
+- **Side-by-Side Logic**: Understand the impact of architectural decisions (sync vs async, heap vs stack) instantly.
 
 ### ⏳ Time-Travel Debugging
 - **Timeline Seek**: Click anywhere on the progress bar to instantly jump the entire runtime state (Variables, Stack, Queues, Heap) back or forward.
