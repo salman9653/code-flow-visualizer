@@ -36,11 +36,11 @@ export default function LandingPage() {
     offset: ["start end", "end start"]
   });
 
-  // Scale up from 0.8 to 1.0 as it approaches center
-  const scale = useTransform(scrollYProgress, [0, 0.3, 0.5], [0.8, 1, 1]);
-  // Dramatic tilt back as it passes the center - significantly increased
+  // Significantly increased scale-up (from 0.8 to 1.15) for a more immersive entrance
+  const scale = useTransform(scrollYProgress, [0, 0.25, 0.5], [0.8, 1.15, 1.15]);
+  // Dramatic tilt back as it passes the center
   const rotateX = useTransform(scrollYProgress, [0.5, 0.8, 1], [0, 65, 85]);
-  // Move it away as it tilts - doubled the translation for more depth
+  // Move it away as it tilts for depth
   const translateY = useTransform(scrollYProgress, [0.5, 1], [0, -400]);
   const opacity = useTransform(scrollYProgress, [0, 0.2, 0.8, 1], [0.4, 1, 1, 0.1]);
 
