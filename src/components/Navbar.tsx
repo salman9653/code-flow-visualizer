@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { 
   Zap, 
   Moon, 
@@ -15,6 +16,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger 
 } from '@/components/ui/dropdown-menu';
+import { cn } from '@/lib/utils';
 
 interface NavbarProps {
   showAuthButtons?: boolean;
@@ -22,6 +24,7 @@ interface NavbarProps {
 
 export function Navbar({ showAuthButtons = true }: NavbarProps) {
   const [theme, setTheme] = useState<'dark' | 'light' | 'system'>('dark');
+  const pathname = usePathname();
 
   useEffect(() => {
     const root = window.document.documentElement;
@@ -35,8 +38,21 @@ export function Navbar({ showAuthButtons = true }: NavbarProps) {
     }
   }, [theme]);
 
+  const navLinks = [
+    { href: '/', label: 'Home' },
+    { href: '/#features', label: 'Features' },
+    { href: '/visualizer', label: 'Visualizer' },
+    { href: '/about', label: 'About' },
+    { href: '/pricing', label: 'Pricing' },
+  ];
+
+  const isActive = (href: string) => {
+    if (href.startsWith('/#')) return false; // Handle fragment links separately if needed
+    return pathname === href;
+  };
+
   return (
-    <nav className="border-b bg-background/50 backdrop-blur-xl sticky top-0 z-50 shrink-0 w-full">
+    <nav className="border-b bg-background/60 backdrop-blur-xl sticky top-0 z-[100] w-full transition-all duration-300">
       <div className="container mx-auto px-6 h-16 flex items-center justify-between">
         {/* Left: Brand */}
         <Link href="/" className="flex items-center gap-2 group">
@@ -47,12 +63,24 @@ export function Navbar({ showAuthButtons = true }: NavbarProps) {
         </Link>
         
         {/* Center: Navigation */}
-        <div className="hidden lg:flex items-center gap-8 text-sm font-medium text-muted-foreground">
-          <Link href="/" className="hover:text-primary transition-colors">Home</Link>
-          <Link href="/#features" className="hover:text-primary transition-colors">Features</Link>
-          <Link href="/visualizer" className="hover:text-primary transition-colors">Visualizer</Link>
-          <Link href="/about" className="hover:text-primary transition-colors">About</Link>
-          <Link href="/pricing" className="hover:text-primary transition-colors">Pricing</Link>
+        <div className="hidden lg:flex items-center gap-8 text-sm font-medium">
+          {navLinks.map((link) => (
+            <Link 
+              key={link.href} 
+              href={link.href} 
+              className={cn(
+                "transition-all duration-200 hover:text-primary relative py-1",
+                isActive(link.href) 
+                  ? "text-primary font-bold" 
+                  : "text-muted-foreground"
+              )}
+            >
+              {link.label}
+              {isActive(link.href) && (
+                <span className="absolute -bottom-1 left-0 right-0 h-0.5 bg-primary rounded-full animate-in fade-in zoom-in-50 duration-300" />
+              )}
+            </Link>
+          ))}
         </div>
 
         {/* Right: Actions */}
