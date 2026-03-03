@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
@@ -18,7 +17,8 @@ import {
   ChevronDown,
   ArrowLeft,
   FileCode,
-  Flame
+  Flame,
+  Database
 } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -27,6 +27,7 @@ import { VisualizerPanel } from '@/components/VisualizerPanel';
 import { ExecutionControls } from '@/components/ExecutionControls';
 import { AiCodeExplanationModal } from '@/components/AiCodeExplanationModal';
 import { FlameGraph } from '@/components/FlameGraph';
+import { HeapMap } from '@/components/HeapMap';
 import { generateTrace, RuntimeState, DEFAULT_SNIPPETS, Language, LANGUAGE_EXAMPLES } from '@/lib/simulator';
 import { explainTraceSteps } from '@/ai/flows/explain-trace-steps';
 import { explainFullCode, type ExplainFullCodeOutput } from '@/ai/flows/explain-full-code';
@@ -37,6 +38,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger 
 } from '@/components/ui/dropdown-menu';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export default function VisualizerPage() {
   const [language, setLanguage] = useState<Language>('javascript');
@@ -277,7 +279,7 @@ export default function VisualizerPage() {
 
       <main className="flex-1 container max-w-[1800px] mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 overflow-hidden">
         
-        {/* LEFT COLUMN: Full Height Code Editor */}
+        {/* LEFT COLUMN: Code Editor */}
         <div className="lg:col-span-4 h-full flex flex-col overflow-hidden">
           <VisualizerPanel 
             title="Code Editor" 
@@ -299,9 +301,6 @@ export default function VisualizerPage() {
                         {example.label}
                       </DropdownMenuItem>
                     ))}
-                    {currentExamples.length === 0 && (
-                      <DropdownMenuItem disabled>No examples yet</DropdownMenuItem>
-                    )}
                   </DropdownMenuContent>
                 </DropdownMenu>
 
@@ -355,10 +354,10 @@ export default function VisualizerPage() {
           </VisualizerPanel>
         </div>
 
-        {/* RIGHT COLUMN: 3-Row Grid that fills height */}
+        {/* RIGHT COLUMN: Runtime Panels */}
         <div className="lg:col-span-8 flex flex-col gap-6 h-full overflow-hidden">
           
-          {/* ROW 1: Call Stack, Event Loop, Global Variables */}
+          {/* ROW 1: Call Stack, Event Loop, Variables */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 flex-1 min-h-0">
             <VisualizerPanel title="Call Stack" icon={<Layers className="w-4 h-4" />} badge="LIFO" className="h-full">
               <div className="flex flex-col-reverse gap-2 h-full justify-end">
@@ -387,7 +386,7 @@ export default function VisualizerPage() {
               </div>
             </VisualizerPanel>
 
-            <VisualizerPanel title="Global Variables" icon={<Variable className="w-4 h-4" />} className="h-full">
+            <VisualizerPanel title="Variables" icon={<Variable className="w-4 h-4" />} className="h-full">
               <div className="space-y-2">
                 {currentStep && Object.entries(currentStep.variables).map(([key, val]) => (
                   <div key={key} className="flex items-center justify-between p-2 bg-muted/20 rounded-lg border border-border/50 font-code text-xs">
@@ -402,7 +401,7 @@ export default function VisualizerPage() {
             </VisualizerPanel>
           </div>
 
-          {/* ROW 2: Web APIs, Task Queue, Microtask Queue */}
+          {/* ROW 2: APIs, Task Queue, Microtask Queue */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 flex-1 min-h-0">
             <VisualizerPanel title={language === 'go' ? 'Goroutines' : 'Web APIs'} icon={<Globe className="w-4 h-4" />} badge={language === 'go' ? 'Concurrent' : 'Browser'} className="h-full">
               <div className="flex flex-col gap-2">
@@ -445,10 +444,29 @@ export default function VisualizerPage() {
             </VisualizerPanel>
           </div>
 
-          {/* ROW 3: Flame Graph, Step AI Explanation, Console Output */}
+          {/* ROW 3: Flame Graph / Heap Map, Step AI Explanation, Console Output */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 flex-1 min-h-0">
-            <VisualizerPanel title="Flame Graph" icon={<Flame className="w-4 h-4 text-orange-500" />} badge="Stack Depth" className="h-full">
-              <FlameGraph trace={trace} currentStepIndex={currentStepIndex} onSeek={handleSeek} />
+            <VisualizerPanel 
+              title={language === 'cpp' || language === 'java' ? 'Memory & Analysis' : 'Execution Graph'} 
+              icon={<Database className="w-4 h-4 text-orange-500" />} 
+              className="h-full"
+            >
+              <Tabs defaultValue="flame" className="h-full flex flex-col">
+                <TabsList className="grid w-full grid-cols-2 h-8 bg-muted/20">
+                  <TabsTrigger value="flame" className="text-[10px] font-bold gap-1.5 uppercase">
+                    <Flame className="w-3 h-3" /> Flame
+                  </TabsTrigger>
+                  <TabsTrigger value="heap" className="text-[10px] font-bold gap-1.5 uppercase">
+                    <Database className="w-3 h-3" /> Heap
+                  </TabsTrigger>
+                </TabsList>
+                <TabsContent value="flame" className="flex-1 min-h-0 mt-4 overflow-hidden">
+                  <FlameGraph trace={trace} currentStepIndex={currentStepIndex} onSeek={handleSeek} />
+                </TabsContent>
+                <TabsContent value="heap" className="flex-1 min-h-0 mt-4 overflow-hidden">
+                  <HeapMap currentStep={currentStep} />
+                </TabsContent>
+              </Tabs>
             </VisualizerPanel>
 
             <VisualizerPanel title="Step AI Explanation" icon={<Info className="w-4 h-4" />} className="h-full">

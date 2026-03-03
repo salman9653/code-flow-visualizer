@@ -1,5 +1,12 @@
 export type Language = 'javascript' | 'python' | 'java' | 'cpp' | 'go' | 'typescript';
 
+export type HeapBlock = {
+  address: string;
+  label: string;
+  size: number;
+  status: 'active' | 'leaked' | 'freed';
+};
+
 export type RuntimeState = {
   lineNumber: number;
   lineContent: string;
@@ -9,6 +16,7 @@ export type RuntimeState = {
   microtaskQueue: string[];
   console: string[];
   variables: Record<string, string>;
+  heap: HeapBlock[];
   eventLoopStatus: string;
   description: string;
 };
@@ -279,6 +287,7 @@ function generateJsTrace(lines: string[]): RuntimeState[] {
     microtaskQueue: [],
     console: [],
     variables: {},
+    heap: [],
     eventLoopStatus: 'Idle',
     description: '',
     ...overrides,
@@ -312,7 +321,7 @@ function generateJsTrace(lines: string[]): RuntimeState[] {
     trace.push(createState({ lineNumber: 4, lineContent: lines[3] || '', callStack: ['main() resumed'], console: ['Start', 'A', 'End'], description: 'Microtask queue triggers, resuming main().' }));
     trace.push(createState({ lineNumber: 4, lineContent: lines[3] || '', console: ['Start', 'A', 'End', 'B'], description: '"B" logged after await.' }));
   } else {
-    // Simple fallback for other JS code (e.g., Fibonacci, Closures)
+    // Simple fallback for other JS code
     trace.push(createState({ lineNumber: 1, lineContent: lines[0] || '', description: 'Initializing program execution.' }));
     trace.push(createState({ lineNumber: lines.length, lineContent: lines[lines.length - 1] || '', description: 'Processing script lines synchronously.' }));
     const lastLine = lines.findIndex(l => l.includes('console.log'));
@@ -335,6 +344,7 @@ function generatePythonTrace(lines: string[]): RuntimeState[] {
     microtaskQueue: [],
     console: [],
     variables: {},
+    heap: [],
     eventLoopStatus: 'Idle',
     description: '',
     ...overrides,
@@ -371,6 +381,7 @@ function generateJavaTrace(lines: string[]): RuntimeState[] {
     microtaskQueue: [],
     console: [],
     variables: {},
+    heap: [],
     eventLoopStatus: 'N/A',
     description: '',
     ...overrides,
@@ -383,7 +394,13 @@ function generateJavaTrace(lines: string[]): RuntimeState[] {
     trace.push(createState({ lineNumber: mainLine + 2, lineContent: lines[mainLine + 1] || '', console: ['Start'], description: 'System.out.println executed.' }));
     trace.push(createState({ lineNumber: mainLine + 3, lineContent: lines[mainLine + 2] || '', callStack: ['main', 'Main.main()', 'doWork()'], description: 'doWork() method pushed to stack.' }));
   } else {
-    trace.push(createState({ lineNumber: lines.length, lineContent: lines[lines.length - 1] || '', description: 'JVM executing object instructions.' }));
+    // Generic object creation for Java examples
+    trace.push(createState({ 
+      lineNumber: mainLine + 1, 
+      lineContent: lines[mainLine] || '', 
+      heap: [{ address: '0x1A2B', label: 'Animal/Dog', size: 16, status: 'active' }],
+      description: 'JVM allocating memory for new object on the heap.' 
+    }));
   }
 
   return trace;
@@ -400,18 +417,41 @@ function generateCppTrace(lines: string[]): RuntimeState[] {
     microtaskQueue: [],
     console: [],
     variables: {},
+    heap: [],
     eventLoopStatus: 'N/A',
     description: '',
     ...overrides,
   });
 
   const mainLine = lines.findIndex(l => l.includes('int main()'));
-  trace.push(createState({ lineNumber: mainLine + 1, lineContent: lines[mainLine] || '', description: 'C++ entry point: main().' }));
   
   if (lines.some(l => l.includes('new'))) {
-    trace.push(createState({ lineNumber: mainLine + 2, lineContent: lines[mainLine + 1] || '', variables: { 'ptr': '0x7ff7 (Heap)' }, description: 'Memory allocated on the HEAP.' }));
+    trace.push(createState({ lineNumber: mainLine + 1, lineContent: lines[mainLine] || '', description: 'C++ entry point: main().' }));
+    trace.push(createState({ lineNumber: mainLine + 2, lineContent: lines[mainLine + 1] || '', description: 'Preparing to allocate memory.' }));
+    trace.push(createState({ 
+      lineNumber: mainLine + 3, 
+      lineContent: lines[mainLine + 2] || '', 
+      variables: { 'vec': '0x7ff7' },
+      heap: [{ address: '0x7ff7', label: 'std::vector<int>', size: 24, status: 'active' }],
+      description: 'Memory allocated on the HEAP via new operator.' 
+    }));
+    trace.push(createState({ 
+      lineNumber: mainLine + 5, 
+      lineContent: lines[mainLine + 4] || '', 
+      console: ['Vector size: 3'],
+      heap: [{ address: '0x7ff7', label: 'std::vector<int>', size: 24, status: 'active' }],
+      description: 'Accessing heap memory.' 
+    }));
+    trace.push(createState({ 
+      lineNumber: mainLine + 7, 
+      lineContent: lines[mainLine + 6] || '', 
+      heap: [{ address: '0x7ff7', label: 'std::vector<int>', size: 24, status: 'freed' }],
+      description: 'Memory released via delete operator.' 
+    }));
   } else if (lines.some(l => l.includes('*ptr'))) {
-    trace.push(createState({ lineNumber: mainLine + 2, lineContent: lines[mainLine + 1] || '', variables: { 'val': '42', 'ptr': '&val' }, description: 'Pointer initialized with stack address.' }));
+    trace.push(createState({ lineNumber: mainLine + 1, lineContent: lines[mainLine] || '', description: 'Main started.' }));
+    trace.push(createState({ lineNumber: mainLine + 2, lineContent: lines[mainLine + 1] || '', variables: { 'val': '42' }, description: 'Stack variable allocated.' }));
+    trace.push(createState({ lineNumber: mainLine + 3, lineContent: lines[mainLine + 2] || '', variables: { 'val': '42', 'ptr': '&val' }, description: 'Pointer holds stack address.' }));
   }
 
   return trace;
@@ -428,6 +468,7 @@ function generateGoTrace(lines: string[]): RuntimeState[] {
     microtaskQueue: [],
     console: [],
     variables: {},
+    heap: [],
     eventLoopStatus: 'Scheduler',
     description: '',
     ...overrides,
