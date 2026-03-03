@@ -38,11 +38,11 @@ export default function LandingPage() {
 
   // Scale up from 0.8 to 1.0 as it approaches center
   const scale = useTransform(scrollYProgress, [0, 0.3, 0.5], [0.8, 1, 1]);
-  // Dramatic tilt back as it passes the center
-  const rotateX = useTransform(scrollYProgress, [0.5, 0.8, 1], [0, 45, 75]);
-  // Move it away as it tilts
-  const translateY = useTransform(scrollYProgress, [0.5, 1], [0, -200]);
-  const opacity = useTransform(scrollYProgress, [0, 0.2, 0.8, 1], [0.4, 1, 1, 0.2]);
+  // Dramatic tilt back as it passes the center - significantly increased
+  const rotateX = useTransform(scrollYProgress, [0.5, 0.8, 1], [0, 65, 85]);
+  // Move it away as it tilts - doubled the translation for more depth
+  const translateY = useTransform(scrollYProgress, [0.5, 1], [0, -400]);
+  const opacity = useTransform(scrollYProgress, [0, 0.2, 0.8, 1], [0.4, 1, 1, 0.1]);
 
   useEffect(() => {
     const interval = setInterval(() => {
