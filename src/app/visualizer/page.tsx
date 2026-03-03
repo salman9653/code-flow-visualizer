@@ -24,6 +24,7 @@ import { Navbar } from '@/components/Navbar';
 import { VisualizerPanel } from '@/components/VisualizerPanel';
 import { ExecutionControls } from '@/components/ExecutionControls';
 import { AiCodeExplanationModal } from '@/components/AiCodeExplanationModal';
+import { AiWhatIfModal } from '@/components/AiWhatIfModal';
 import { FlameGraph } from '@/components/FlameGraph';
 import { HeapMap } from '@/components/HeapMap';
 import { NetworkSimulator } from '@/components/NetworkSimulator';
@@ -48,6 +49,7 @@ export default function VisualizerPage() {
   const [isExplainingFullCode, setIsExplainingFullCode] = useState(false);
   const [fullCodeExplanation, setFullCodeExplanation] = useState<ExplainFullCodeOutput | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isWhatIfModalOpen, setIsWhatIfModalOpen] = useState(false);
   
   const [isAutoplaying, setIsAutoplaying] = useState(false);
   const [playbackSpeed, setPlaybackSpeed] = useState(1);
@@ -572,6 +574,7 @@ export default function VisualizerPage() {
         onSeek={handleSeek}
         isExecuting={currentStepIndex !== -1}
         onExplainCode={handleExplainFullCode}
+        onWhatIf={() => setIsWhatIfModalOpen(true)}
         isAutoplaying={isAutoplaying}
         onToggleAutoplay={handleToggleAutoplay}
         playbackSpeed={playbackSpeed}
@@ -585,6 +588,13 @@ export default function VisualizerPage() {
         onClose={() => setIsModalOpen(false)}
         explanation={fullCodeExplanation}
         isLoading={isExplainingFullCode}
+      />
+
+      <AiWhatIfModal
+        isOpen={isWhatIfModalOpen}
+        onClose={() => setIsWhatIfModalOpen(false)}
+        originalCode={code}
+        language={language}
       />
 
       <audio ref={audioRef} className="hidden" />

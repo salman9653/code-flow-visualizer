@@ -8,7 +8,8 @@ import {
   RotateCcw, 
   Zap,
   Keyboard,
-  Mic2
+  Mic2,
+  HelpCircle
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
@@ -29,6 +30,7 @@ interface ExecutionControlsProps {
   onSeek: (step: number) => void;
   isExecuting: boolean;
   onExplainCode: () => void;
+  onWhatIf?: () => void;
   isAutoplaying: boolean;
   onToggleAutoplay: () => void;
   playbackSpeed: number;
@@ -47,6 +49,7 @@ export function ExecutionControls({
   onSeek,
   isExecuting,
   onExplainCode,
+  onWhatIf,
   isAutoplaying,
   onToggleAutoplay,
   playbackSpeed,
@@ -172,6 +175,15 @@ export function ExecutionControls({
                 </SelectContent>
               </Select>
             </div>
+
+            <Button 
+              variant="outline"
+              onClick={onWhatIf}
+              className="h-11 px-6 rounded-xl font-bold gap-2 border-primary/30 text-primary hover:bg-primary/5"
+            >
+              <HelpCircle className="w-4 h-4" />
+              WHAT IF?
+            </Button>
 
             <Button 
               onClick={onToggleNarration}
