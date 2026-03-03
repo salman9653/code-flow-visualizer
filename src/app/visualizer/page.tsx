@@ -106,6 +106,14 @@ export default function VisualizerPage() {
     }
   }, [currentStepIndex]);
 
+  const handleSeek = useCallback((step: number) => {
+    if (step >= 0 && step < trace.length) {
+      setCurrentStepIndex(step);
+      // Pause autoplay when seeking to avoid confusing jumps
+      setIsAutoplaying(false);
+    }
+  }, [trace.length]);
+
   const handleReset = useCallback(() => {
     setTrace([]);
     setCurrentStepIndex(-1);
@@ -472,6 +480,7 @@ export default function VisualizerPage() {
         onNext={handleNext}
         onReset={handleReset}
         onRun={handleRun}
+        onSeek={handleSeek}
         isExecuting={currentStepIndex !== -1}
         onExplainCode={handleExplainFullCode}
         isAutoplaying={isAutoplaying}

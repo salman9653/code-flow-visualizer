@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { 
   ChevronLeft, 
@@ -25,6 +25,7 @@ interface ExecutionControlsProps {
   onNext: () => void;
   onReset: () => void;
   onRun: () => void;
+  onSeek: (step: number) => void;
   isExecuting: boolean;
   onExplainCode: () => void;
   isAutoplaying: boolean;
@@ -40,6 +41,7 @@ export function ExecutionControls({
   onNext,
   onReset,
   onRun,
+  onSeek,
   isExecuting,
   onExplainCode,
   isAutoplaying,
@@ -47,19 +49,36 @@ export function ExecutionControls({
   playbackSpeed,
   onSpeedChange
 }: ExecutionControlsProps) {
-  const progress = totalSteps > 0 ? (currentStep / (totalSteps - 1)) * 100 : 0;
+  const progressRef = useRef<HTMLDivElement>(null);
+  const progress = totalSteps > 1 ? (currentStep / (totalSteps - 1)) * 100 : 0;
+
+  const handleProgressClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!progressRef.current || totalSteps <= 1) return;
+    const rect = progressRef.current.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const percentage = Math.max(0, Math.min(1, x / rect.width));
+    const step = Math.round(percentage * (totalSteps - 1));
+    onSeek(step);
+  };
 
   return (
     <footer className="shrink-0 p-4 border-t bg-background/95 backdrop-blur-md z-40">
       <div className="max-w-[1800px] mx-auto bg-card/50 border border-border/50 shadow-2xl rounded-2xl p-4 flex flex-col gap-4">
-        {/* Progress Bar Container */}
-        <div className="relative w-full h-1.5 bg-muted/30 rounded-full overflow-hidden">
+        {/* Interactive Progress Bar Container */}
+        <div 
+          ref={progressRef}
+          onClick={handleProgressClick}
+          className="group relative w-full h-3 bg-muted/30 rounded-full cursor-pointer overflow-hidden transition-all hover:h-4"
+        >
           <div 
-            className="absolute top-0 left-0 h-full js-flow-gradient transition-all duration-300 ease-out shadow-[0_0_10px_rgba(94,154,255,0.5)]" 
+            className="absolute top-0 left-0 h-full js-flow-gradient transition-all duration-300 ease-out shadow-[0_0_15px_rgba(94,154,255,0.6)] z-10" 
             style={{ width: `${progress}%` }}
           />
           {/* Subtle glow effect */}
-          <div className="absolute inset-0 animate-progress-stripes opacity-10" />
+          <div className="absolute inset-0 animate-progress-stripes opacity-10 z-0" />
+          
+          {/* Hover indicator */}
+          <div className="absolute inset-0 bg-primary/5 opacity-0 group-hover:opacity-100 transition-opacity" />
         </div>
         
         <div className="flex items-center justify-between gap-6">
@@ -157,7 +176,7 @@ export function ExecutionControls({
           </div>
         </div>
 
-        {/* Keyboard Shortcuts Hint - Refined Layout */}
+        {/* Keyboard Shortcuts Hint */}
         <div className="flex items-center justify-center gap-8 pt-1 opacity-50 hover:opacity-100 transition-opacity">
           <div className="flex items-center gap-2 text-[10px] text-muted-foreground uppercase tracking-widest font-bold">
             <Keyboard className="w-3 h-3" /> Shortcuts:
