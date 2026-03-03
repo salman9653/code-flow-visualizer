@@ -4,12 +4,12 @@ import React from 'react';
 import { Navbar } from '@/components/Navbar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Zap, Users, Shield, Cpu, ArrowRight, Github } from 'lucide-react';
+import { Users, Shield, Cpu, ArrowRight, Github } from 'lucide-react';
 import Link from 'next/link';
 
 export default function AboutPage() {
   return (
-    <div className="min-h-screen bg-background flex flex-col overflow-x-hidden">
+    <div className="min-h-screen bg-background flex flex-col">
       <Navbar />
 
       <main className="flex-1">
@@ -73,7 +73,7 @@ export default function AboutPage() {
               <h2 className="text-4xl font-black mb-12 text-center">The CodeFlow Story</h2>
               <div className="space-y-8 text-lg text-muted-foreground leading-relaxed">
                 <p>
-                  CodeFlow Visualizer started as a simple prototype in a Google Cloud Workstation. Our goal was simple: visualize why an <code>await</code> keyword behaved differently in a <code>for</code> loop than in a <code>forEach</code>.
+                  CodeFlow Visualizer started as a simple prototype in a Google Cloud Workstation. Our goal was simple: visualize why an <code>await</code> keyword behaved differently in a <code>for</code> loop than in a <code>for-each</code>.
                 </p>
                 <p>
                   As we shared the tool with fellow engineers, we realized the problem was much larger. Junior developers struggled with recursion, senior developers faced memory leaks in C++, and everyone was confused by the intricacies of the Go scheduler.

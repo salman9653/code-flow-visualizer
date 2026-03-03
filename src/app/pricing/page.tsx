@@ -4,7 +4,7 @@ import React from 'react';
 import { Navbar } from '@/components/Navbar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Check, Zap, Sparkles, Globe, Terminal, Database } from 'lucide-react';
+import { Check, Zap, Sparkles, Terminal, Database } from 'lucide-react';
 import Link from 'next/link';
 
 export default function PricingPage() {
@@ -60,7 +60,7 @@ export default function PricingPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-background flex flex-col overflow-x-hidden">
+    <div className="min-h-screen bg-background flex flex-col">
       <Navbar />
 
       <main className="flex-1">

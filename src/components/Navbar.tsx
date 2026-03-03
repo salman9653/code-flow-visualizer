@@ -61,19 +61,15 @@ export function Navbar({ showAuthButtons = true }: NavbarProps) {
   ];
 
   const isActive = (href: string) => {
-    // If it's a hash link, check if we are on the right path AND the hash matches
     if (href.includes('#')) {
       const [path, hash] = href.split('#');
-      // If we are on the root path and the hash matches, or if we are navigating to the hash
       return pathname === path && activeHash === `#${hash}`;
     }
-    
-    // Normal path matching
     return pathname === href && activeHash === '';
   };
 
   return (
-    <nav className="sticky top-0 z-[100] w-full border-b bg-background/60 backdrop-blur-xl transition-all duration-300">
+    <nav className="sticky top-0 z-[100] w-full border-b bg-background/80 backdrop-blur-md transition-all duration-300">
       <div className="container mx-auto px-6 h-16 flex items-center justify-between">
         {/* Left: Brand */}
         <Link href="/" className="flex items-center gap-2 group shrink-0">

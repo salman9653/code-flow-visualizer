@@ -39,7 +39,7 @@ export default function LandingPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-background flex flex-col overflow-x-hidden">
+    <div className="min-h-screen bg-background flex flex-col">
       <Navbar />
 
       <main className="flex-1">
@@ -115,8 +115,7 @@ export default function LandingPage() {
                     <div className="pl-4 text-purple-400">const <span className="text-gray-300">res =</span> await <span className="text-emerald-400">api.get</span>("/user");</div>
                     <div className="pl-4 text-blue-400">console<span className="text-gray-400">.</span><span className="text-yellow-400">log</span>(<span className="text-orange-300">"Data ready!"</span>);</div>
                     <div className="text-gray-400">{"}"}</div>
-                    <div className="mt-4 text-blue-400">fetchData();</div>
-                    <div className="mt-2 text-blue-400">setTimeout<span className="text-gray-400">(() ={">"} ... , </span><span className="text-orange-400">2000</span><span className="text-gray-400">);</span></div>
+                    <div className="text-blue-400">fetchData();</div>
                     
                     <div className="absolute left-0 top-[28px] right-0 h-6 bg-primary/10 border-l-2 border-primary" />
                     <div className="absolute left-2 top-[34px] w-2 h-2 rounded-full bg-primary animate-pulse shadow-[0_0_10px_rgba(94,154,255,1)]" />
@@ -151,15 +150,6 @@ export default function LandingPage() {
                         ))}
                       </div>
                     </div>
-
-                    <div className="h-32 bg-muted/5 rounded-xl border border-white/5 p-4 flex items-center justify-between gap-4">
-                      <div className="w-10 h-10 rounded-lg bg-primary/20 flex items-center justify-center"><Globe className="w-5 h-5 text-primary" /></div>
-                      <div className="flex-1 h-1 bg-muted/20 rounded-full relative">
-                        <div className="absolute inset-0 bg-primary/50 w-[60%] animate-pulse rounded-full" />
-                        <div className="absolute top-1/2 left-[60%] -translate-y-1/2 w-2 h-2 bg-white rounded-full shadow-[0_0_10px_white]" />
-                      </div>
-                      <div className="w-10 h-10 rounded-lg bg-muted/20 flex items-center justify-center"><Terminal className="w-5 h-5 text-muted-foreground/50" /></div>
-                    </div>
                   </div>
                 </div>
 
@@ -169,7 +159,7 @@ export default function LandingPage() {
                     <div className="w-8 h-8 rounded-lg bg-emerald-500/20 flex items-center justify-center text-emerald-500"><Play className="w-4 h-4 fill-current" /></div>
                     <div className="flex items-center gap-1 font-code text-[10px] opacity-40">STEP 12 / 45</div>
                   </div>
-                  <div className="flex-1 max-w-sm h-1.5 bg-muted rounded-full mx-10 relative overflow-hidden">
+                  <div className="flex-1 max-sm:hidden h-1.5 bg-muted rounded-full mx-10 relative overflow-hidden">
                     <div className="absolute inset-0 js-flow-gradient w-[40%] rounded-full shadow-[0_0_10px_rgba(94,154,255,1)]" />
                   </div>
                   <div className="flex gap-4">
