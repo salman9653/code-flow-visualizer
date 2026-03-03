@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
@@ -40,7 +41,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger 
 } from '@/components/ui/dropdown-menu';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export default function VisualizerPage() {
   const [language, setLanguage] = useState<Language>('javascript');
@@ -65,6 +65,7 @@ export default function VisualizerPage() {
   const hasEventLoop = isJsLike || isPython || isGo;
   const hasQueues = isJsLike || isGo;
   const hasHeap = ['cpp', 'java'].includes(language);
+  const hasNetwork = currentStep?.network && currentStep.network.length > 0;
 
   const generateAllExplanations = useCallback(async (newTrace: RuntimeState[], sourceCode: string, lang: Language) => {
     try {
@@ -279,6 +280,7 @@ export default function VisualizerPage() {
 
       <main className="flex-1 container max-w-[1800px] mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 overflow-hidden">
         
+        {/* LEFT COLUMN: EDITOR (Takes full height) */}
         <div className="lg:col-span-4 h-full flex flex-col overflow-hidden">
           <VisualizerPanel 
             title="Code Editor" 
@@ -353,152 +355,143 @@ export default function VisualizerPage() {
           </VisualizerPanel>
         </div>
 
-        <div className="lg:col-span-8 flex flex-col gap-6 h-full overflow-hidden">
+        {/* RIGHT COLUMN: 4 ROWS OF CARDS */}
+        <div className="lg:col-span-8 flex flex-col gap-4 h-full overflow-hidden">
           
-          <div className={cn("grid gap-6 flex-1 min-h-0", hasEventLoop ? "grid-cols-1 md:grid-cols-3" : "grid-cols-1 md:grid-cols-2")}>
-            <VisualizerPanel title="Call Stack" icon={<Layers className="w-4 h-4" />} badge="LIFO" className="h-full">
-              <div className="flex flex-col-reverse gap-2 h-full justify-end">
+          {/* ROW 1: CORE RUNTIME */}
+          <div className={cn("grid gap-4 shrink-0 min-h-0", hasEventLoop ? "grid-cols-1 md:grid-cols-3" : "grid-cols-1 md:grid-cols-2")}>
+            <VisualizerPanel title="Call Stack" icon={<Layers className="w-4 h-4" />} badge="LIFO">
+              <div className="flex flex-col-reverse gap-2 h-32 justify-end overflow-y-auto scrollbar-hide">
                 {currentStep?.callStack.map((frame, i) => (
-                  <div key={i} className="bg-primary/5 border border-primary/20 text-primary px-4 py-2.5 rounded-xl text-sm font-bold flex items-center justify-between animate-in slide-in-from-bottom-2 duration-300">
+                  <div key={i} className="bg-primary/5 border border-primary/20 text-primary px-3 py-1.5 rounded-lg text-xs font-bold flex items-center justify-between animate-in slide-in-from-bottom-1 duration-200">
                     {frame}
                   </div>
                 ))}
                 {(!currentStep || currentStep.callStack.length === 0) && (
-                  <div className="flex-1 flex flex-col items-center justify-center text-muted-foreground/30 text-xs border-2 border-dashed rounded-xl border-muted/20">Stack Empty</div>
+                  <div className="flex-1 flex flex-col items-center justify-center text-muted-foreground/30 text-[10px] border-2 border-dashed rounded-lg border-muted/20">Stack Empty</div>
                 )}
               </div>
             </VisualizerPanel>
 
             {hasEventLoop && (
-              <VisualizerPanel title={isGo ? 'Scheduler' : 'Event Loop'} icon={<RotateCcw className="w-4 h-4" />} className="h-full">
-                <div className="h-full flex flex-col items-center justify-center">
-                  <div className="relative w-20 h-20 mb-4">
-                    <div className={cn("absolute inset-0 border-4 border-dashed rounded-full border-primary/20", currentStep?.eventLoopStatus !== 'Idle' && "animate-spin-slow")} />
+              <VisualizerPanel title={isGo ? 'Scheduler' : 'Event Loop'} icon={<RotateCcw className="w-4 h-4" />}>
+                <div className="h-32 flex flex-col items-center justify-center">
+                  <div className="relative w-12 h-12 mb-2">
+                    <div className={cn("absolute inset-0 border-2 border-dashed rounded-full border-primary/20", currentStep?.eventLoopStatus !== 'Idle' && "animate-spin-slow")} />
                     <div className="absolute inset-0 flex items-center justify-center">
-                      <RotateCcw className={cn("w-6 h-6 text-primary transition-all duration-500", currentStep?.eventLoopStatus !== 'Idle' ? "opacity-100 scale-110" : "opacity-20")} />
+                      <RotateCcw className={cn("w-4 h-4 text-primary transition-all duration-500", currentStep?.eventLoopStatus !== 'Idle' ? "opacity-100 scale-110" : "opacity-20")} />
                     </div>
                   </div>
-                  <Badge variant="outline" className="text-[10px] font-bold text-primary uppercase bg-primary/5">
+                  <Badge variant="outline" className="text-[9px] font-bold text-primary uppercase bg-primary/5">
                     {currentStep?.eventLoopStatus || 'Standby'}
                   </Badge>
                 </div>
               </VisualizerPanel>
             )}
 
-            <VisualizerPanel title="Variables" icon={<Variable className="w-4 h-4" />} className="h-full">
-              <div className="space-y-2">
+            <VisualizerPanel title="Variables" icon={<Variable className="w-4 h-4" />}>
+              <div className="h-32 space-y-1 overflow-y-auto scrollbar-hide">
                 {currentStep && Object.entries(currentStep.variables).map(([key, val]) => (
-                  <div key={key} className="flex items-center justify-between p-2 bg-muted/20 rounded-lg border border-border/50 font-code text-xs">
+                  <div key={key} className="flex items-center justify-between p-1.5 bg-muted/20 rounded-lg border border-border/50 font-code text-[10px]">
                     <span className="text-secondary font-bold">{key}</span>
                     <span className="text-emerald-400">{val}</span>
                   </div>
                 ))}
                 {(!currentStep || Object.keys(currentStep.variables).length === 0) && (
-                  <div className="h-full flex items-center justify-center text-muted-foreground/30 text-xs italic">No variables in scope</div>
+                  <div className="h-full flex items-center justify-center text-muted-foreground/30 text-[10px] italic">Empty Scope</div>
                 )}
               </div>
             </VisualizerPanel>
           </div>
 
+          {/* ROW 2: QUEUES & WEB APIS (Hidden if not relevant) */}
           {hasQueues && (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 flex-1 min-h-0">
-              <VisualizerPanel title={isGo ? 'Goroutines' : 'Web APIs'} icon={<Globe className="w-4 h-4" />} badge={isGo ? 'Concurrent' : 'Browser'} className="h-full">
-                <div className="flex flex-col gap-2">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 shrink-0 min-h-0">
+              <VisualizerPanel title={isGo ? 'Goroutines' : 'Web APIs'} icon={<Globe className="w-4 h-4" />} badge={isGo ? 'Concurrent' : 'Browser'}>
+                <div className="h-28 flex flex-col gap-1.5 overflow-y-auto scrollbar-hide">
                   {currentStep?.webApis.map((api) => (
-                    <div key={api.id} className="bg-secondary/5 border border-secondary/20 text-secondary px-4 py-2 rounded-xl text-xs font-bold flex items-center justify-between">
+                    <div key={api.id} className="bg-secondary/5 border border-secondary/20 text-secondary px-3 py-1.5 rounded-lg text-[10px] font-bold flex items-center justify-between">
                       <span>{api.label}</span>
-                      <div className="w-2 h-2 rounded-full bg-secondary animate-pulse" />
+                      <div className="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse" />
                     </div>
                   ))}
                   {(!currentStep || currentStep.webApis.length === 0) && (
-                    <div className="h-full flex items-center justify-center text-muted-foreground/30 text-xs italic">Idle</div>
+                    <div className="h-full flex items-center justify-center text-muted-foreground/30 text-[10px] italic">Idle</div>
                   )}
                 </div>
               </VisualizerPanel>
 
-              <VisualizerPanel title={isGo ? 'Run Queue' : 'Task Queue'} icon={<ListOrdered className="w-4 h-4 text-purple-500" />} badge={isGo ? 'GRQ' : 'Macrotask'} className="h-full">
-                <div className="flex flex-col gap-2">
+              <VisualizerPanel title={isGo ? 'Run Queue' : 'Task Queue'} icon={<ListOrdered className="w-4 h-4 text-purple-500" />} badge={isGo ? 'GRQ' : 'Macrotask'}>
+                <div className="h-28 flex flex-col gap-1.5 overflow-y-auto scrollbar-hide">
                   {currentStep?.taskQueue.map((task, i) => (
-                    <div key={i} className="bg-purple-500/5 border border-purple-500/20 text-purple-500 px-3 py-2 rounded-lg text-[11px] font-bold">
+                    <div key={i} className="bg-purple-500/5 border border-purple-500/20 text-purple-500 px-3 py-1.5 rounded-lg text-[10px] font-bold">
                       {task}
                     </div>
                   ))}
                   {(!currentStep || currentStep.taskQueue.length === 0) && (
-                    <div className="h-full flex items-center justify-center text-muted-foreground/30 text-xs italic">Empty</div>
+                    <div className="h-full flex items-center justify-center text-muted-foreground/30 text-[10px] italic">Empty</div>
                   )}
                 </div>
               </VisualizerPanel>
 
-              <VisualizerPanel title="Microtask Queue" icon={<Zap className="w-4 h-4 text-amber-500" />} badge="Priority" className="h-full">
-                <div className="flex flex-col gap-2">
+              <VisualizerPanel title="Microtask Queue" icon={<Zap className="w-4 h-4 text-amber-500" />} badge="Priority">
+                <div className="h-28 flex flex-col gap-1.5 overflow-y-auto scrollbar-hide">
                   {currentStep?.microtaskQueue.map((task, i) => (
-                    <div key={i} className="bg-amber-500/5 border border-amber-500/20 text-amber-500 px-3 py-2 rounded-lg text-[11px] font-bold">
+                    <div key={i} className="bg-amber-500/5 border border-amber-500/20 text-amber-500 px-3 py-1.5 rounded-lg text-[10px] font-bold">
                       {task}
                     </div>
                   ))}
                   {(!currentStep || currentStep.microtaskQueue.length === 0) && (
-                    <div className="h-full flex items-center justify-center text-muted-foreground/30 text-xs italic">Empty</div>
+                    <div className="h-full flex items-center justify-center text-muted-foreground/30 text-[10px] italic">Empty</div>
                   )}
                 </div>
               </VisualizerPanel>
             </div>
           )}
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 flex-1 min-h-0">
-            <VisualizerPanel 
-              title="Analysis & Insights" 
-              icon={<Database className="w-4 h-4 text-orange-500" />} 
-              className="h-full"
-            >
-              <Tabs defaultValue={hasHeap ? "heap" : "flame"} className="h-full flex flex-col">
-                <TabsList className="grid w-full grid-cols-3 h-8 bg-muted/20">
-                  <TabsTrigger value="flame" className="text-[10px] font-bold gap-1.5 uppercase">
-                    <Flame className="w-3 h-3" /> Flame
-                  </TabsTrigger>
-                  <TabsTrigger value="heap" className="text-[10px] font-bold gap-1.5 uppercase">
-                    <Database className="w-3 h-3" /> Heap
-                  </TabsTrigger>
-                  <TabsTrigger value="network" className="text-[10px] font-bold gap-1.5 uppercase">
-                    <Network className="w-3 h-3" /> Network
-                  </TabsTrigger>
-                </TabsList>
-                <TabsContent value="flame" className="flex-1 min-h-0 mt-4 overflow-hidden">
-                  <FlameGraph trace={trace} currentStepIndex={currentStepIndex} onSeek={handleSeek} />
-                </TabsContent>
-                <TabsContent value="heap" className="flex-1 min-h-0 mt-4 overflow-hidden">
-                  <HeapMap currentStep={currentStep} />
-                </TabsContent>
-                <TabsContent value="network" className="flex-1 min-h-0 mt-4 overflow-hidden">
-                  <NetworkSimulator currentStep={currentStep} />
-                </TabsContent>
-              </Tabs>
+          {/* ROW 3: ANALYSIS & SIMULATIONS (Flame, Heap, Network) */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 flex-1 min-h-0">
+            <VisualizerPanel title="Flame Graph" icon={<Flame className="w-4 h-4 text-orange-500" />} className="h-full overflow-hidden">
+               <FlameGraph trace={trace} currentStepIndex={currentStepIndex} onSeek={handleSeek} />
             </VisualizerPanel>
 
-            <VisualizerPanel title="Step AI Explanation" icon={<Info className="w-4 h-4" />} className="h-full">
-              <div className="text-[13px] text-foreground leading-relaxed whitespace-pre-wrap font-medium">
+            <VisualizerPanel title="Heap Map" icon={<Database className="w-4 h-4 text-blue-500" />} className="h-full overflow-hidden">
+               <HeapMap currentStep={currentStep} />
+            </VisualizerPanel>
+
+            <VisualizerPanel title="Network Simulator" icon={<Network className="w-4 h-4 text-emerald-500" />} className="h-full overflow-hidden">
+               <NetworkSimulator currentStep={currentStep} />
+            </VisualizerPanel>
+          </div>
+
+          {/* ROW 4: AI & CONSOLE */}
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-4 shrink-0 min-h-0 h-40">
+            <VisualizerPanel title="Step AI Explanation" icon={<Info className="w-4 h-4" />} className="md:col-span-8">
+              <div className="text-[11px] text-foreground leading-relaxed whitespace-pre-wrap font-medium">
                 {stepExplanations[currentStepIndex] || currentStep?.description || (
                   <div className="flex flex-col items-center justify-center h-full opacity-30 italic">
-                    <Zap className="w-8 h-8 mb-2" />
-                    Details appear here
+                    <Zap className="w-4 h-4 mb-1" />
+                    State details appear here
                   </div>
                 )}
               </div>
             </VisualizerPanel>
 
-            <VisualizerPanel title="Console Output" icon={<Terminal className="w-4 h-4" />} className="h-full">
-              <div className="space-y-1 font-code text-xs text-emerald-400">
-                {currentStep ? (
+            <VisualizerPanel title="Console" icon={<Terminal className="w-4 h-4" />} className="md:col-span-4">
+              <div className="space-y-1 font-code text-[10px] text-emerald-400 overflow-y-auto max-h-full scrollbar-hide">
+                {currentStep && currentStep.console.length > 0 ? (
                   currentStep.console.map((log, i) => (
-                    <div key={i} className="flex gap-2 items-center">
+                    <div key={i} className="flex gap-1 items-center">
                       <span className="opacity-40">{'>'}</span> {log}
                     </div>
                   ))
                 ) : (
-                  <div className="h-full flex items-center justify-center text-muted-foreground/50 italic">Execute code to see output...</div>
+                  <div className="h-full flex items-center justify-center text-muted-foreground/50 italic">No output...</div>
                 )}
               </div>
             </VisualizerPanel>
           </div>
+
         </div>
       </main>
 
