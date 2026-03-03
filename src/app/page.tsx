@@ -44,7 +44,7 @@ export default function LandingPage() {
 
       <main className="flex-1">
         {/* Hero Section */}
-        <section className="relative pt-20 pb-32 overflow-hidden">
+        <section className="relative pt-24 pb-32">
           {/* Background Blobs */}
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full -z-10 opacity-30 pointer-events-none">
             <div className="absolute top-20 left-1/4 w-[500px] h-[500px] bg-primary/20 rounded-full blur-[120px] animate-pulse" />
@@ -52,9 +52,9 @@ export default function LandingPage() {
           </div>
 
           <div className="container mx-auto px-6 text-center">
-            <div className="inline-flex items-center gap-2 mb-8 p-1 pr-4 rounded-full border border-primary/20 bg-primary/5 group hover:border-primary/40 transition-all cursor-default">
-              <Badge className="rounded-full px-3 py-1 js-flow-gradient border-none text-white font-bold">NEW</Badge>
-              <span className="text-xs font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-secondary">
+            <div className="inline-flex items-center gap-2 mb-10 p-1.5 pr-6 rounded-full border border-primary/20 bg-primary/5 group hover:border-primary/40 transition-all cursor-default">
+              <Badge className="rounded-full px-4 py-1 js-flow-gradient border-none text-white font-black text-[10px] tracking-widest uppercase">NEW</Badge>
+              <span className="text-xs font-black uppercase tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary">
                 AI-Powered Code Visualizer v2.0 is live
               </span>
             </div>
@@ -77,96 +77,99 @@ export default function LandingPage() {
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4 animate-in fade-in slide-in-from-bottom-6 duration-700 delay-300">
               <Link href="/visualizer">
-                <Button size="lg" className="h-16 px-10 text-xl font-bold js-flow-gradient text-white border-none shadow-2xl shadow-primary/40 hover:scale-105 transition-all group rounded-2xl">
+                <Button size="lg" className="h-20 px-12 text-2xl font-black js-flow-gradient text-white border-none shadow-2xl shadow-primary/40 hover:scale-105 transition-all group rounded-2xl">
                   Launch Visualizer
-                  <ArrowRight className="ml-2 w-6 h-6 group-hover:translate-x-1 transition-transform" />
+                  <ArrowRight className="ml-3 w-8 h-8 group-hover:translate-x-2 transition-transform" />
                 </Button>
               </Link>
               <a href="https://github.com/salman9653/code-flow-visualizer" target="_blank" rel="noopener noreferrer">
-                <Button size="lg" variant="outline" className="h-16 px-10 text-xl font-bold rounded-2xl bg-background/50 backdrop-blur-sm border-border/50 hover:bg-muted/50 transition-all gap-3">
-                  <Github className="w-6 h-6" />
+                <Button size="lg" variant="outline" className="h-20 px-12 text-2xl font-black rounded-2xl bg-background/50 backdrop-blur-sm border-border/50 hover:bg-muted/50 transition-all gap-4">
+                  <Github className="w-8 h-8" />
                   View Source
                 </Button>
               </a>
             </div>
 
-            {/* Redesigned App Preview Mockup */}
-            <div className="mt-24 relative max-w-6xl mx-auto animate-in fade-in zoom-in-95 duration-1000 delay-500">
-              <div className="absolute -inset-1 bg-gradient-to-r from-primary/30 to-secondary/30 rounded-[3rem] blur-2xl opacity-40" />
-              <div className="relative bg-card border rounded-[2.5rem] shadow-2xl overflow-hidden aspect-[16/10] group border-white/10 flex flex-col">
+            {/* App Preview Mockup */}
+            <div className="mt-32 relative max-w-6xl mx-auto animate-in fade-in zoom-in-95 duration-1000 delay-500">
+              <div className="absolute -inset-2 bg-gradient-to-r from-primary/30 to-secondary/30 rounded-[3.5rem] blur-3xl opacity-40" />
+              <div className="relative bg-card border rounded-[3rem] shadow-2xl overflow-hidden aspect-[16/10] group border-white/10 flex flex-col">
                 {/* Browser Top Bar */}
-                <div className="h-12 bg-muted/40 flex items-center px-8 gap-2 border-b border-white/5 shrink-0">
+                <div className="h-14 bg-muted/40 flex items-center px-8 gap-2 border-b border-white/5 shrink-0">
                   <div className="flex gap-1.5">
-                    <div className="w-3 h-3 rounded-full bg-destructive/50" />
-                    <div className="w-3 h-3 rounded-full bg-amber-500/50" />
-                    <div className="w-3 h-3 rounded-full bg-emerald-500/50" />
+                    <div className="w-3.5 h-3.5 rounded-full bg-destructive/50" />
+                    <div className="w-3.5 h-3.5 rounded-full bg-amber-500/50" />
+                    <div className="w-3.5 h-3.5 rounded-full bg-emerald-500/50" />
                   </div>
-                  <div className="ml-6 flex-1 max-w-md h-7 bg-background/40 rounded-full flex items-center px-4 gap-2 text-[10px] text-muted-foreground/60 font-code border border-white/5">
-                    <Globe className="w-3 h-3" />
+                  <div className="ml-8 flex-1 max-w-lg h-8 bg-background/40 rounded-full flex items-center px-6 gap-3 text-[11px] text-muted-foreground/60 font-code border border-white/5">
+                    <Globe className="w-3.5 h-3.5" />
                     codeflow.visualizer/v2/js-runtime
                   </div>
                 </div>
 
-                {/* Mock Visualizer Layout */}
-                <div className="flex-1 p-6 flex gap-6 overflow-hidden bg-background">
-                  {/* Mock Editor Column */}
-                  <div className="w-[35%] bg-muted/10 rounded-[1.5rem] border border-white/5 p-5 font-code text-[11px] leading-relaxed text-left relative overflow-hidden">
+                {/* Mock Visualizer Content */}
+                <div className="flex-1 p-8 flex gap-8 overflow-hidden bg-background">
+                  {/* Editor */}
+                  <div className="w-[38%] bg-muted/10 rounded-[2rem] border border-white/5 p-6 font-code text-[12px] leading-relaxed text-left relative overflow-hidden">
                     <div className="text-purple-400">async <span className="text-blue-400">function</span> <span className="text-yellow-400">fetchData</span>() {"{"}</div>
                     <div className="pl-4 text-purple-400">const <span className="text-gray-300">res =</span> await <span className="text-emerald-400">api.get</span>("/user");</div>
                     <div className="pl-4 text-blue-400">console<span className="text-gray-400">.</span><span className="text-yellow-400">log</span>(<span className="text-orange-300">"Data ready!"</span>);</div>
                     <div className="text-gray-400">{"}"}</div>
-                    <div className="text-blue-400">fetchData();</div>
+                    <div className="mt-2 text-blue-400">fetchData();</div>
                     
-                    <div className="absolute left-0 top-[28px] right-0 h-6 bg-primary/10 border-l-2 border-primary" />
-                    <div className="absolute left-2 top-[34px] w-2 h-2 rounded-full bg-primary animate-pulse shadow-[0_0_10px_rgba(94,154,255,1)]" />
+                    <div className="absolute left-0 top-[32px] right-0 h-7 bg-primary/15 border-l-4 border-primary" />
+                    <div className="absolute left-3 top-[40px] w-2.5 h-2.5 rounded-full bg-primary animate-pulse shadow-[0_0_15px_rgba(94,154,255,1)]" />
                   </div>
 
-                  {/* Mock Visualization Side */}
-                  <div className="flex-1 flex flex-col gap-4 overflow-hidden">
-                    <div className="grid grid-cols-3 gap-4">
-                      <div className="h-24 bg-muted/20 rounded-xl border border-white/5 p-3 flex flex-col gap-2">
-                        <div className="text-[8px] font-black uppercase opacity-30">Stack</div>
-                        <div className="bg-primary/20 text-primary border border-primary/30 rounded px-2 py-1 text-[9px] font-bold">main()</div>
+                  {/* Visualization */}
+                  <div className="flex-1 flex flex-col gap-6">
+                    <div className="grid grid-cols-3 gap-6">
+                      <div className="h-28 bg-muted/20 rounded-2xl border border-white/5 p-4 flex flex-col gap-2">
+                        <div className="text-[9px] font-black uppercase tracking-widest opacity-30">Stack</div>
+                        <div className="bg-primary/20 text-primary border border-primary/30 rounded-lg px-3 py-2 text-[10px] font-bold">main()</div>
                       </div>
-                      <div className="h-24 bg-muted/20 rounded-xl border border-white/5 p-3 flex flex-col items-center justify-center gap-1">
-                        <RotateCcw className="w-5 h-5 text-primary animate-spin-slow" />
-                        <div className="text-[8px] font-black opacity-30">Event Loop</div>
-                        <div className="px-2 py-0.5 bg-primary/10 text-primary text-[7px] rounded-full font-black">POLLING</div>
+                      <div className="h-28 bg-muted/20 rounded-2xl border border-white/5 p-4 flex flex-col items-center justify-center gap-2">
+                        <RotateCcw className="w-6 h-6 text-primary animate-spin-slow" />
+                        <div className="text-[9px] font-black tracking-widest opacity-30 uppercase">Event Loop</div>
+                        <div className="px-3 py-1 bg-primary/10 text-primary text-[8px] rounded-full font-black">POLLING</div>
                       </div>
-                      <div className="h-24 bg-muted/20 rounded-xl border border-white/5 p-3 flex flex-col gap-1">
-                        <div className="text-[8px] font-black opacity-30">Variables</div>
-                        <div className="flex justify-between text-[8px] font-code opacity-70">
-                          <span className="text-secondary">userId</span>
+                      <div className="h-28 bg-muted/20 rounded-2xl border border-white/5 p-4 flex flex-col gap-2">
+                        <div className="text-[9px] font-black opacity-30 uppercase tracking-widest">Variables</div>
+                        <div className="flex justify-between text-[10px] font-code opacity-70">
+                          <span className="text-secondary font-bold">userId</span>
                           <span className="text-emerald-400">101</span>
                         </div>
                       </div>
                     </div>
 
-                    <div className="h-32 bg-muted/10 rounded-xl border border-white/5 p-3 flex flex-col gap-2">
-                      <div className="text-[8px] font-black uppercase opacity-30">Flame Graph</div>
-                      <div className="flex-1 flex items-end gap-0.5">
-                        {[40, 70, 45, 90, 60, 100, 30, 80, 55, 95, 20, 75].map((h, i) => (
-                          <div key={i} className="flex-1 bg-secondary/20 border-t border-secondary/40 rounded-t-sm" style={{ height: `${h}%` }} />
+                    <div className="h-40 bg-muted/10 rounded-2xl border border-white/5 p-4 flex flex-col gap-3">
+                      <div className="text-[9px] font-black uppercase tracking-widest opacity-30">Flame Graph</div>
+                      <div className="flex-1 flex items-end gap-1">
+                        {[40, 70, 45, 90, 60, 100, 30, 80, 55, 95, 20, 75, 40, 60, 85].map((h, i) => (
+                          <div key={i} className="flex-1 bg-secondary/20 border-t border-secondary/40 rounded-t-md" style={{ height: `${h}%` }} />
                         ))}
                       </div>
                     </div>
                   </div>
                 </div>
 
-                {/* Bottom Controls Bar */}
-                <div className="h-16 bg-muted/30 border-t border-white/5 flex items-center px-10 justify-between">
-                  <div className="flex gap-4">
-                    <div className="w-8 h-8 rounded-lg bg-emerald-500/20 flex items-center justify-center text-emerald-500"><Play className="w-4 h-4 fill-current" /></div>
-                    <div className="flex items-center gap-1 font-code text-[10px] opacity-40">STEP 12 / 45</div>
-                  </div>
-                  <div className="flex-1 max-sm:hidden h-1.5 bg-muted rounded-full mx-10 relative overflow-hidden">
-                    <div className="absolute inset-0 js-flow-gradient w-[40%] rounded-full shadow-[0_0_10px_rgba(94,154,255,1)]" />
-                  </div>
-                  <div className="flex gap-4">
-                    <div className="px-4 py-1.5 rounded-lg bg-primary/10 text-primary text-[10px] font-black border border-primary/20 flex items-center gap-2">
-                      <Mic2 className="w-3 h-3" /> TEACHER MODE
+                {/* Bottom Bar */}
+                <div className="h-20 bg-muted/30 border-t border-white/5 flex items-center px-12 justify-between shrink-0">
+                  <div className="flex gap-6 items-center">
+                    <div className="w-10 h-10 rounded-xl bg-emerald-500/20 flex items-center justify-center text-emerald-500 shadow-lg shadow-emerald-500/10"><Play className="w-5 h-5 fill-current" /></div>
+                    <div className="flex flex-col">
+                      <div className="font-code text-[11px] font-black tracking-tighter">STEP 12 / 45</div>
+                      <div className="text-[8px] opacity-40 font-black uppercase tracking-widest">Execution Active</div>
                     </div>
-                    <div className="px-4 py-1.5 rounded-lg js-flow-gradient text-white text-[10px] font-black border-none shadow-lg">
+                  </div>
+                  <div className="flex-1 max-md:hidden h-2 bg-muted rounded-full mx-14 relative overflow-hidden">
+                    <div className="absolute inset-0 js-flow-gradient w-[40%] rounded-full shadow-[0_0_20px_rgba(94,154,255,0.6)]" />
+                  </div>
+                  <div className="flex gap-5">
+                    <div className="px-5 py-2 rounded-xl bg-secondary/10 text-secondary text-[11px] font-black border border-secondary/20 flex items-center gap-3">
+                      <Mic2 className="w-4 h-4" /> TEACHER MODE
+                    </div>
+                    <div className="px-5 py-2 rounded-xl js-flow-gradient text-white text-[11px] font-black border-none shadow-xl shadow-primary/20">
                       AI EXPLAIN
                     </div>
                   </div>
@@ -177,17 +180,17 @@ export default function LandingPage() {
         </section>
 
         {/* Features Grid */}
-        <section id="features" className="py-32 bg-muted/5 relative">
+        <section id="features" className="py-32 bg-muted/5 border-t">
           <div className="container mx-auto px-6">
             <div className="text-center mb-24">
-              <Badge variant="outline" className="mb-4 text-primary border-primary/30">CAPABILITIES</Badge>
-              <h2 className="text-4xl md:text-6xl font-black mb-6 tracking-tight">The Future of Code Learning</h2>
-              <p className="text-muted-foreground text-xl max-w-2xl mx-auto leading-relaxed">
+              <Badge variant="outline" className="mb-6 text-primary border-primary/30 font-black uppercase tracking-[0.2em] px-5 py-1.5">CAPABILITIES</Badge>
+              <h2 className="text-4xl md:text-6xl font-black mb-8 tracking-tighter">The Future of Code Learning</h2>
+              <p className="text-muted-foreground text-xl max-w-2xl mx-auto leading-relaxed font-medium">
                 Experience high-fidelity simulations of how modern languages interact with the machine and the cloud.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
               {[
                 {
                   title: "AI Teacher Mode",
@@ -232,12 +235,12 @@ export default function LandingPage() {
                   bg: "bg-purple-500/10"
                 }
               ].map((feature, i) => (
-                <div key={i} className="group p-8 bg-card border border-white/5 rounded-[2.5rem] hover:border-primary/50 hover:shadow-[0_0_50px_rgba(94,154,255,0.1)] transition-all duration-500">
-                  <div className={cn("w-14 h-14 rounded-2xl flex items-center justify-center mb-8 shadow-inner", feature.bg, feature.color)}>
-                    <feature.icon className="w-7 h-7" />
+                <div key={i} className="group p-10 bg-card border border-white/5 rounded-[3rem] hover:border-primary/50 hover:shadow-[0_0_80px_rgba(94,154,255,0.1)] transition-all duration-500">
+                  <div className={cn("w-16 h-16 rounded-2xl flex items-center justify-center mb-8 shadow-inner", feature.bg, feature.color)}>
+                    <feature.icon className="w-8 h-8" />
                   </div>
-                  <h3 className="text-2xl font-bold mb-4">{feature.title}</h3>
-                  <p className="text-muted-foreground text-lg leading-relaxed">
+                  <h3 className="text-2xl font-black mb-4 tracking-tight">{feature.title}</h3>
+                  <p className="text-muted-foreground text-lg leading-relaxed font-medium">
                     {feature.desc}
                   </p>
                 </div>
@@ -247,36 +250,35 @@ export default function LandingPage() {
         </section>
 
         {/* CTA Section */}
-        <section className="py-32 relative overflow-hidden">
-          <div className="absolute inset-0 js-flow-gradient opacity-[0.03]" />
+        <section className="py-40 relative">
           <div className="container mx-auto px-6 relative">
-            <div className="max-w-5xl mx-auto bg-card border border-white/5 p-12 md:p-24 rounded-[4rem] text-center shadow-2xl relative overflow-hidden group">
-              <div className="absolute -top-32 -right-32 w-80 h-80 bg-primary/20 rounded-full blur-[120px] group-hover:bg-primary/30 transition-all duration-700" />
-              <div className="absolute -bottom-32 -left-32 w-80 h-80 bg-secondary/20 rounded-full blur-[120px] group-hover:bg-secondary/30 transition-all duration-700" />
+            <div className="max-w-5xl mx-auto bg-card border border-white/5 p-16 md:p-32 rounded-[5rem] text-center shadow-2xl relative overflow-hidden group">
+              <div className="absolute -top-40 -right-40 w-96 h-96 bg-primary/20 rounded-full blur-[150px] group-hover:bg-primary/30 transition-all duration-1000" />
+              <div className="absolute -bottom-40 -left-40 w-96 h-96 bg-secondary/20 rounded-full blur-[150px] group-hover:bg-secondary/30 transition-all duration-1000" />
               
-              <h2 className="text-5xl md:text-7xl font-black mb-8 tracking-tighter">Master the Runtime. <br />Level up your logic.</h2>
-              <p className="text-2xl text-muted-foreground mb-12 max-w-3xl mx-auto leading-relaxed">
+              <h2 className="text-5xl md:text-8xl font-black mb-10 tracking-tighter">Master the Runtime. <br />Level up your logic.</h2>
+              <p className="text-2xl text-muted-foreground mb-16 max-w-3xl mx-auto leading-relaxed font-medium">
                 Stop guessing how your code runs. Visualize the invisible with CodeFlow.
               </p>
               
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-6">
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-8">
                 <Link href="/visualizer">
-                  <Button size="lg" className="h-20 px-14 text-2xl font-black js-flow-gradient text-white border-none shadow-[0_0_50px_rgba(94,154,255,0.4)] hover:scale-105 transition-all group rounded-[2rem]">
+                  <Button size="lg" className="h-24 px-16 text-3xl font-black js-flow-gradient text-white border-none shadow-[0_0_60px_rgba(94,154,255,0.4)] hover:scale-105 transition-all group rounded-[2.5rem]">
                     Start Visualizing
-                    <ArrowRight className="ml-3 w-8 h-8 group-hover:translate-x-2 transition-transform" />
+                    <ArrowRight className="ml-4 w-10 h-10 group-hover:translate-x-3 transition-transform" />
                   </Button>
                 </Link>
               </div>
 
-              <div className="mt-16 flex flex-wrap justify-center gap-10 text-xs font-black text-muted-foreground/60 uppercase tracking-[0.2em]">
-                <div className="flex items-center gap-3">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500" /> AI TUTOR INCLUDED
+              <div className="mt-20 flex flex-wrap justify-center gap-12 text-xs font-black text-muted-foreground/60 uppercase tracking-[0.3em]">
+                <div className="flex items-center gap-4">
+                  <CheckCircle2 className="w-5 h-5 text-emerald-500" /> AI TUTOR INCLUDED
                 </div>
-                <div className="flex items-center gap-3">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500" /> 6 LANGUAGES SUPPORTED
+                <div className="flex items-center gap-4">
+                  <CheckCircle2 className="w-5 h-5 text-emerald-500" /> 6 LANGUAGES SUPPORTED
                 </div>
-                <div className="flex items-center gap-3">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500" /> ZERO SETUP
+                <div className="flex items-center gap-4">
+                  <CheckCircle2 className="w-5 h-5 text-emerald-500" /> ZERO SETUP
                 </div>
               </div>
             </div>
@@ -284,35 +286,35 @@ export default function LandingPage() {
         </section>
       </main>
 
-      <footer className="border-t py-20 bg-muted/10 border-white/5">
-        <div className="container mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-12">
-          <div className="md:col-span-2 flex flex-col gap-6">
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 js-flow-gradient rounded-lg flex items-center justify-center text-white">
-                <Zap className="w-5 h-5 fill-current" />
+      <footer className="border-t py-24 bg-muted/10 border-white/5">
+        <div className="container mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-16">
+          <div className="md:col-span-2 flex flex-col gap-8">
+            <div className="flex items-center gap-4">
+              <div className="w-10 h-10 js-flow-gradient rounded-xl flex items-center justify-center text-white shadow-lg shadow-primary/20">
+                <Zap className="w-6 h-6 fill-current" />
               </div>
-              <span className="text-2xl font-bold tracking-tight">CodeFlow <span className="text-primary">Visualizer</span></span>
+              <span className="text-3xl font-black tracking-tighter">CodeFlow <span className="text-primary">Visualizer</span></span>
             </div>
-            <p className="text-muted-foreground max-w-sm text-sm leading-relaxed">
+            <p className="text-muted-foreground max-w-md text-lg leading-relaxed font-medium">
               Elevating the world's understanding of software runtimes through interactive AI-powered simulation. Built for the next generation of engineers.
             </p>
           </div>
           
-          <div className="flex flex-col gap-6">
+          <div className="flex flex-col gap-8">
             <h4 className="text-sm font-black uppercase tracking-widest text-foreground">Product</h4>
-            <div className="flex flex-col gap-4 text-sm text-muted-foreground font-medium">
+            <div className="flex flex-col gap-5 text-base text-muted-foreground font-bold uppercase tracking-tight">
               <a href="#features" className="hover:text-primary transition-colors">Features</a>
               <Link href="/visualizer" className="hover:text-primary transition-colors">Visualizer</Link>
-              <a href="#" className="hover:text-primary transition-colors">Pricing</a>
+              <Link href="/pricing" className="hover:text-primary transition-colors">Pricing</Link>
               <a href="#" className="hover:text-primary transition-colors">Changelog</a>
             </div>
           </div>
 
-          <div className="flex flex-col gap-6">
+          <div className="flex flex-col gap-8">
             <h4 className="text-sm font-black uppercase tracking-widest text-foreground">Connect</h4>
-            <div className="flex flex-col gap-4 text-sm text-muted-foreground font-medium">
-              <a href="https://github.com/salman9653/code-flow-visualizer" className="hover:text-primary transition-colors flex items-center gap-2">
-                <Github className="w-4 h-4" /> GitHub
+            <div className="flex flex-col gap-5 text-base text-muted-foreground font-bold uppercase tracking-tight">
+              <a href="https://github.com/salman9653/code-flow-visualizer" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors flex items-center gap-3">
+                <Github className="w-5 h-5" /> GitHub
               </a>
               <a href="#" className="hover:text-primary transition-colors">Discord</a>
               <a href="#" className="hover:text-primary transition-colors">Twitter</a>
@@ -321,11 +323,11 @@ export default function LandingPage() {
           </div>
         </div>
         
-        <div className="container mx-auto px-6 mt-20 pt-8 border-t border-white/5 flex flex-col md:flex-row items-center justify-between gap-6 text-[10px] font-black uppercase tracking-widest text-muted-foreground/50">
+        <div className="container mx-auto px-6 mt-24 pt-10 border-t border-white/5 flex flex-col md:flex-row items-center justify-between gap-8 text-[11px] font-black uppercase tracking-[0.2em] text-muted-foreground/40">
           <span>© {new Date().getFullYear()} CodeFlow Visualizer. All rights reserved.</span>
-          <div className="flex gap-8">
-            <a href="#" className="hover:text-foreground">Privacy Policy</a>
-            <a href="#" className="hover:text-foreground">Terms of Service</a>
+          <div className="flex gap-10">
+            <a href="#" className="hover:text-foreground transition-colors">Privacy Policy</a>
+            <a href="#" className="hover:text-foreground transition-colors">Terms of Service</a>
           </div>
         </div>
       </footer>

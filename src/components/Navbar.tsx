@@ -45,7 +45,6 @@ export function Navbar({ showAuthButtons = true }: NavbarProps) {
       setActiveHash(window.location.hash);
     };
 
-    // Initialize
     handleHashChange();
 
     window.addEventListener('hashchange', handleHashChange);
@@ -69,32 +68,34 @@ export function Navbar({ showAuthButtons = true }: NavbarProps) {
   };
 
   return (
-    <nav className="sticky top-0 z-[100] w-full border-b bg-background/80 backdrop-blur-md transition-all duration-300">
+    <nav className="sticky top-0 z-[100] w-full border-b bg-background/90 backdrop-blur-xl transition-all duration-300 shadow-sm">
       <div className="container mx-auto px-6 h-16 flex items-center justify-between">
         {/* Left: Brand */}
-        <Link href="/" className="flex items-center gap-2 group shrink-0">
-          <div className="w-8 h-8 js-flow-gradient rounded-lg flex items-center justify-center text-white shadow-lg shadow-primary/20 group-hover:scale-105 transition-transform">
+        <Link href="/" className="flex items-center gap-3 group shrink-0">
+          <div className="w-9 h-9 js-flow-gradient rounded-xl flex items-center justify-center text-white shadow-lg shadow-primary/30 group-hover:scale-105 transition-transform duration-300">
             <Zap className="w-5 h-5 fill-current" />
           </div>
-          <span className="text-xl font-bold tracking-tight hidden xs:inline-block">CodeFlow <span className="text-primary">Visualizer</span></span>
+          <span className="text-xl font-black tracking-tighter">
+            CodeFlow <span className="text-primary">Visualizer</span>
+          </span>
         </Link>
         
         {/* Center: Navigation */}
-        <div className="hidden lg:flex items-center gap-8 text-sm font-medium">
+        <div className="hidden lg:flex items-center gap-8 text-sm font-bold uppercase tracking-widest">
           {navLinks.map((link) => (
             <Link 
               key={link.href} 
               href={link.href} 
               className={cn(
-                "transition-all duration-200 hover:text-primary relative py-1",
+                "transition-all duration-300 hover:text-primary relative py-1",
                 isActive(link.href) 
-                  ? "text-primary font-bold" 
-                  : "text-muted-foreground"
+                  ? "text-primary" 
+                  : "text-muted-foreground/80"
               )}
             >
               {link.label}
               {isActive(link.href) && (
-                <span className="absolute -bottom-1 left-0 right-0 h-0.5 bg-primary rounded-full animate-in fade-in zoom-in-50 duration-300" />
+                <span className="absolute -bottom-1 left-0 right-0 h-0.5 bg-primary rounded-full animate-in fade-in zoom-in-50 duration-500" />
               )}
             </Link>
           ))}
@@ -104,7 +105,7 @@ export function Navbar({ showAuthButtons = true }: NavbarProps) {
         <div className="flex items-center gap-3">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="rounded-full h-9 w-9">
+              <Button variant="ghost" size="icon" className="rounded-full h-9 w-9 hover:bg-muted/50">
                 {theme === 'dark' ? <Moon className="w-4 h-4" /> : theme === 'light' ? <Sun className="w-4 h-4" /> : <Monitor className="w-4 h-4" />}
               </Button>
             </DropdownMenuTrigger>
@@ -119,12 +120,12 @@ export function Navbar({ showAuthButtons = true }: NavbarProps) {
             <>
               <div className="h-6 w-px bg-border mx-2 hidden sm:block" />
               <Link href="/visualizer" className="hidden sm:block">
-                <Button variant="ghost" size="sm" className="font-semibold px-4">
+                <Button variant="ghost" size="sm" className="font-black px-4 uppercase tracking-widest text-[11px]">
                   Sign In
                 </Button>
               </Link>
               <Link href="/visualizer">
-                <Button size="sm" className="js-flow-gradient text-white border-none shadow-lg shadow-primary/20 font-bold px-6 h-9 rounded-xl transition-all hover:scale-105">
+                <Button size="sm" className="js-flow-gradient text-white border-none shadow-lg shadow-primary/20 font-black px-6 h-9 rounded-xl transition-all hover:scale-105 uppercase tracking-widest text-[11px]">
                   Sign Up
                 </Button>
               </Link>
