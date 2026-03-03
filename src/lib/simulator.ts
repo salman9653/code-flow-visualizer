@@ -37,6 +37,34 @@ Promise.resolve().then(() => {
 console.log("End");`
     },
     {
+      id: 'js-async-await',
+      label: 'Async / Await Flow',
+      code: `async function main() {
+  console.log("A");
+  await Promise.resolve();
+  console.log("B");
+}
+
+console.log("Start");
+main();
+console.log("End");`
+    },
+    {
+      id: 'js-closure',
+      label: 'Closure Counter',
+      code: `function createCounter() {
+  let count = 0;
+  return function() {
+    count++;
+    return count;
+  };
+}
+
+const counter = createCounter();
+console.log(counter());
+console.log(counter());`
+    },
+    {
       id: 'js-fibonacci',
       label: 'Recursive Fibonacci',
       code: `function fib(n) {
@@ -64,6 +92,19 @@ async function fetchData() {
 }
 
 fetchData().then(console.log);`
+    },
+    {
+      id: 'ts-generics',
+      label: 'Generics (Identity)',
+      code: `function identity<T>(arg: T): T {
+  return arg;
+}
+
+let output1 = identity<string>("myString");
+let output2 = identity<number>(100);
+
+console.log(output1);
+console.log(output2);`
     }
   ],
   python: [
@@ -82,6 +123,15 @@ async function main():
     print("End")
 
 asyncio.run(main())`
+    },
+    {
+      id: 'py-list-comp',
+      label: 'List Comprehension',
+      code: `numbers = [1, 2, 3, 4, 5]
+squares = [n**2 for n in numbers if n % 2 == 0]
+
+print(f"Original: {numbers}")
+print(f"Squares of even: {squares}")`
     },
     {
       id: 'py-factorial',
@@ -109,6 +159,24 @@ print(f"Factorial of 3: {factorial(3)}")`
         System.out.println("Working...");
     }
 }`
+    },
+    {
+      id: 'java-inheritance',
+      label: 'OOP Inheritance',
+      code: `class Animal {
+    void sound() { System.out.println("Making sound..."); }
+}
+
+class Dog extends Animal {
+    void sound() { System.out.println("Barking..."); }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Animal myDog = new Dog();
+        myDog.sound();
+    }
+}`
     }
   ],
   cpp: [
@@ -125,6 +193,25 @@ int main() {
     std::cout << "Vector size: " << vec->size() << std::endl;
     
     delete vec; // Manual cleanup
+    return 0;
+}`
+    },
+    {
+      id: 'cpp-pointers',
+      label: 'Pointers & References',
+      code: `#include <iostream>
+
+int main() {
+    int val = 42;
+    int* ptr = &val;
+    int& ref = val;
+
+    std::cout << "Value: " << val << std::endl;
+    std::cout << "Pointer value: " << *ptr << std::endl;
+    
+    ref = 100;
+    std::cout << "New value: " << val << std::endl;
+    
     return 0;
 }`
     }
@@ -149,6 +236,24 @@ func main() {
     
     time.Sleep(10 * time.Millisecond)
     fmt.Println("Main end")
+}`
+    },
+    {
+      id: 'go-channels',
+      label: 'Channel Communication',
+      code: `package main
+
+import "fmt"
+
+func main() {
+    messages := make(chan string)
+
+    go func() {
+        messages <- "ping"
+    }()
+
+    msg := <-messages
+    fmt.Println(msg)
 }`
     }
   ]
@@ -179,7 +284,7 @@ function generateJsTrace(lines: string[]): RuntimeState[] {
     ...overrides,
   });
 
-  // Simple heuristic trace generation for the "Event Loop" example
+  // Heuristic trace generation for standard patterns
   if (lines.some(l => l.includes('setTimeout'))) {
     trace.push(createState({ lineNumber: 1, lineContent: lines[0] || '', description: 'Program starts. main() pushed to stack.' }));
     trace.push(createState({ lineNumber: 1, lineContent: lines[0] || '', callStack: ['main()', 'console.log("Start")'], description: 'Calling console.log.' }));
@@ -194,13 +299,26 @@ function generateJsTrace(lines: string[]): RuntimeState[] {
     trace.push(createState({ lineNumber: 8, lineContent: lines[7] || '', console: ['Start', 'End', 'Promise then'], taskQueue: ['Timeout Callback'], description: 'Promise output logged.' }));
     trace.push(createState({ lineNumber: 4, lineContent: lines[3] || '', callStack: ['Timeout Callback'], console: ['Start', 'End', 'Promise then'], eventLoopStatus: 'Tasks', description: 'Executing Macrotask (Timeout).' }));
     trace.push(createState({ lineNumber: 4, lineContent: lines[3] || '', console: ['Start', 'End', 'Promise then', 'Timeout callback'], description: 'Execution complete.' }));
+  } else if (lines.some(l => l.includes('async function'))) {
+    trace.push(createState({ lineNumber: 1, lineContent: lines[0] || '', description: 'Defining async function main().' }));
+    trace.push(createState({ lineNumber: 7, lineContent: lines[6] || '', callStack: ['main()', 'console.log("Start")'], description: 'Program entry.' }));
+    trace.push(createState({ lineNumber: 7, lineContent: lines[6] || '', console: ['Start'], description: '"Start" logged.' }));
+    trace.push(createState({ lineNumber: 8, lineContent: lines[7] || '', callStack: ['main()', 'main()'], description: 'Entering async function main().' }));
+    trace.push(createState({ lineNumber: 2, lineContent: lines[1] || '', callStack: ['main()', 'main()', 'console.log("A")'], console: ['Start'], description: 'Executing main() logic.' }));
+    trace.push(createState({ lineNumber: 2, lineContent: lines[1] || '', console: ['Start', 'A'], description: '"A" logged inside main().' }));
+    trace.push(createState({ lineNumber: 3, lineContent: lines[2] || '', callStack: ['main()', 'main()'], microtaskQueue: ['main() resumption'], description: 'await yields control back to main thread.' }));
+    trace.push(createState({ lineNumber: 9, lineContent: lines[8] || '', callStack: ['main()', 'console.log("End")'], microtaskQueue: ['main() resumption'], console: ['Start', 'A'], description: 'Main thread continues while main() is suspended.' }));
+    trace.push(createState({ lineNumber: 9, lineContent: lines[8] || '', console: ['Start', 'A', 'End'], description: '"End" logged.' }));
+    trace.push(createState({ lineNumber: 4, lineContent: lines[3] || '', callStack: ['main() resumed'], console: ['Start', 'A', 'End'], description: 'Microtask queue triggers, resuming main().' }));
+    trace.push(createState({ lineNumber: 4, lineContent: lines[3] || '', console: ['Start', 'A', 'End', 'B'], description: '"B" logged after await.' }));
   } else {
-    // Simple fallback for other JS code (e.g., Fibonacci)
-    trace.push(createState({ lineNumber: 1, lineContent: lines[0] || '', description: 'Initializing function definition.' }));
-    trace.push(createState({ lineNumber: 6, lineContent: lines[5] || '', callStack: ['main()', 'fib(3)'], description: 'Calling fib(3).' }));
-    trace.push(createState({ lineNumber: 2, lineContent: lines[1] || '', callStack: ['main()', 'fib(3)', 'fib(2)'], description: 'Recursive call to fib(2).' }));
-    trace.push(createState({ lineNumber: 2, lineContent: lines[1] || '', callStack: ['main()', 'fib(3)', 'fib(2)', 'fib(1)'], description: 'Recursive call to fib(1).' }));
-    trace.push(createState({ lineNumber: 6, lineContent: lines[5] || '', console: ['Fib(3) is: 2'], description: 'Recursion completed and result printed.' }));
+    // Simple fallback for other JS code (e.g., Fibonacci, Closures)
+    trace.push(createState({ lineNumber: 1, lineContent: lines[0] || '', description: 'Initializing program execution.' }));
+    trace.push(createState({ lineNumber: lines.length, lineContent: lines[lines.length - 1] || '', description: 'Processing script lines synchronously.' }));
+    const lastLine = lines.findIndex(l => l.includes('console.log'));
+    if (lastLine !== -1) {
+      trace.push(createState({ lineNumber: lastLine + 1, lineContent: lines[lastLine] || '', console: ['Execution Result...'], description: 'Logging final output.' }));
+    }
   }
 
   return trace;
@@ -232,10 +350,11 @@ function generatePythonTrace(lines: string[]): RuntimeState[] {
     trace.push(createState({ lineNumber: 8, lineContent: lines[7] || '', console: ['Start', 'Async Done'], description: '"Async Done" printed.' }));
     trace.push(createState({ lineNumber: 10, lineContent: lines[9] || '', console: ['Start', 'Async Done', 'End'], description: 'Final print executed.' }));
   } else {
-    trace.push(createState({ lineNumber: 1, lineContent: lines[0] || '', description: 'Defining function factorial.' }));
-    trace.push(createState({ lineNumber: 6, lineContent: lines[5] || '', callStack: ['<module>', 'factorial(3)'], description: 'Calling factorial(3).' }));
-    trace.push(createState({ lineNumber: 4, lineContent: lines[3] || '', callStack: ['<module>', 'factorial(3)', 'factorial(2)'], description: 'Recursive call factorial(2).' }));
-    trace.push(createState({ lineNumber: 6, lineContent: lines[5] || '', console: ['Factorial of 3: 6'], description: 'Calculated result and printed.' }));
+    trace.push(createState({ lineNumber: 1, lineContent: lines[0] || '', description: 'Initializing Python script.' }));
+    const lastLine = lines.findIndex(l => l.includes('print'));
+    if (lastLine !== -1) {
+      trace.push(createState({ lineNumber: lastLine + 1, lineContent: lines[lastLine] || '', console: ['Result output...'], description: 'Printing results.' }));
+    }
   }
 
   return trace;
@@ -257,12 +376,15 @@ function generateJavaTrace(lines: string[]): RuntimeState[] {
     ...overrides,
   });
 
-  trace.push(createState({ lineNumber: 3, lineContent: lines[2] || '', callStack: ['main', 'Main.main()'], description: 'Java Virtual Machine calls main().' }));
-  trace.push(createState({ lineNumber: 3, lineContent: lines[2] || '', console: ['Start'], description: 'System.out.println executed.' }));
-  trace.push(createState({ lineNumber: 4, lineContent: lines[3] || '', callStack: ['main', 'Main.main()', 'doWork()'], description: 'doWork() method pushed to stack.' }));
-  trace.push(createState({ lineNumber: 8, lineContent: lines[7] || '', console: ['Start', 'Working...'], description: 'Inner method execution.' }));
-  trace.push(createState({ lineNumber: 9, lineContent: lines[8] || '', callStack: ['main', 'Main.main()'], description: 'doWork() returns (popped).' }));
-  trace.push(createState({ lineNumber: 5, lineContent: lines[4] || '', console: ['Start', 'Working...', 'End'], description: 'Final output.' }));
+  const mainLine = lines.findIndex(l => l.includes('public static void main'));
+  trace.push(createState({ lineNumber: mainLine + 1, lineContent: lines[mainLine] || '', callStack: ['main', 'Main.main()'], description: 'Java Virtual Machine calls main().' }));
+  
+  if (lines.some(l => l.includes('doWork'))) {
+    trace.push(createState({ lineNumber: mainLine + 2, lineContent: lines[mainLine + 1] || '', console: ['Start'], description: 'System.out.println executed.' }));
+    trace.push(createState({ lineNumber: mainLine + 3, lineContent: lines[mainLine + 2] || '', callStack: ['main', 'Main.main()', 'doWork()'], description: 'doWork() method pushed to stack.' }));
+  } else {
+    trace.push(createState({ lineNumber: lines.length, lineContent: lines[lines.length - 1] || '', description: 'JVM executing object instructions.' }));
+  }
 
   return trace;
 }
@@ -283,11 +405,14 @@ function generateCppTrace(lines: string[]): RuntimeState[] {
     ...overrides,
   });
 
-  trace.push(createState({ lineNumber: 5, lineContent: lines[4] || '', description: 'C++ entry point: main().' }));
-  trace.push(createState({ lineNumber: 5, lineContent: lines[4] || '', console: ['Allocating memory...'], description: 'Output to std::cout.' }));
-  trace.push(createState({ lineNumber: 6, lineContent: lines[5] || '', variables: { 'vec': '0x7ff7bfe0 (Heap)' }, description: 'Memory allocated on the HEAP via "new".' }));
-  trace.push(createState({ lineNumber: 8, lineContent: lines[7] || '', console: ['Allocating memory...', 'Vector size: 3'], description: 'Accessing heap-allocated memory.' }));
-  trace.push(createState({ lineNumber: 10, lineContent: lines[9] || '', variables: { 'vec': 'DELETED' }, description: 'Manual memory cleanup via "delete".' }));
+  const mainLine = lines.findIndex(l => l.includes('int main()'));
+  trace.push(createState({ lineNumber: mainLine + 1, lineContent: lines[mainLine] || '', description: 'C++ entry point: main().' }));
+  
+  if (lines.some(l => l.includes('new'))) {
+    trace.push(createState({ lineNumber: mainLine + 2, lineContent: lines[mainLine + 1] || '', variables: { 'ptr': '0x7ff7 (Heap)' }, description: 'Memory allocated on the HEAP.' }));
+  } else if (lines.some(l => l.includes('*ptr'))) {
+    trace.push(createState({ lineNumber: mainLine + 2, lineContent: lines[mainLine + 1] || '', variables: { 'val': '42', 'ptr': '&val' }, description: 'Pointer initialized with stack address.' }));
+  }
 
   return trace;
 }
@@ -308,12 +433,14 @@ function generateGoTrace(lines: string[]): RuntimeState[] {
     ...overrides,
   });
 
-  trace.push(createState({ lineNumber: 9, lineContent: lines[8] || '', description: 'Go Runtime initializes scheduler.' }));
-  trace.push(createState({ lineNumber: 9, lineContent: lines[8] || '', console: ['Main start'], description: 'fmt.Println in main goroutine.' }));
-  trace.push(createState({ lineNumber: 11, lineContent: lines[10] || '', taskQueue: ['G2 (Anonymous)'], description: 'New Goroutine (G2) spawned and added to run queue.' }));
-  trace.push(createState({ lineNumber: 15, lineContent: lines[14] || '', callStack: ['G1: main', 'time.Sleep()'], description: 'G1 sleeps, giving G2 a chance to run.' }));
-  trace.push(createState({ lineNumber: 12, lineContent: lines[11] || '', callStack: ['G2: func()'], taskQueue: [], console: ['Main start', 'Goroutine running'], description: 'Scheduler context switches to G2.' }));
-  trace.push(createState({ lineNumber: 16, lineContent: lines[15] || '', callStack: ['G1: main'], console: ['Main start', 'Goroutine running', 'Main end'], description: 'G1 resumes and completes.' }));
+  const mainLine = lines.findIndex(l => l.includes('func main()'));
+  trace.push(createState({ lineNumber: mainLine + 1, lineContent: lines[mainLine] || '', description: 'Go Runtime initializes scheduler.' }));
+  
+  if (lines.some(l => l.includes('go func'))) {
+    trace.push(createState({ lineNumber: mainLine + 3, lineContent: 'go func() {...}', taskQueue: ['G2 (New)'], description: 'Spawning new Goroutine G2.' }));
+  } else if (lines.some(l => l.includes('chan'))) {
+    trace.push(createState({ lineNumber: mainLine + 2, lineContent: 'chan string', variables: { 'messages': 'Channel' }, description: 'Creating communication channel.' }));
+  }
 
   return trace;
 }
@@ -325,7 +452,7 @@ export function generateTrace(code: string, language: Language = 'javascript'): 
     case 'java': return generateJavaTrace(lines);
     case 'cpp': return generateCppTrace(lines);
     case 'go': return generateGoTrace(lines);
-    case 'typescript': return generateJsTrace(lines); // TS trace similar to JS for this visualizer
+    case 'typescript': return generateJsTrace(lines);
     default: return generateJsTrace(lines);
   }
 }
