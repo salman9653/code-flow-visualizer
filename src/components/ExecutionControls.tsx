@@ -64,21 +64,23 @@ export function ExecutionControls({
   return (
     <footer className="shrink-0 p-4 border-t bg-background/95 backdrop-blur-md z-40">
       <div className="max-w-[1800px] mx-auto bg-card/50 border border-border/50 shadow-2xl rounded-2xl p-4 flex flex-col gap-4">
-        {/* Interactive Progress Bar Container */}
-        <div 
-          ref={progressRef}
-          onClick={handleProgressClick}
-          className="group relative w-full h-3 bg-muted/30 rounded-full cursor-pointer overflow-hidden transition-all hover:h-4"
-        >
+        {/* Interactive Progress Bar Container - Wrapped for stable height */}
+        <div className="h-4 flex items-center">
           <div 
-            className="absolute top-0 left-0 h-full js-flow-gradient transition-all duration-300 ease-out shadow-[0_0_15px_rgba(94,154,255,0.6)] z-10" 
-            style={{ width: `${progress}%` }}
-          />
-          {/* Subtle glow effect */}
-          <div className="absolute inset-0 animate-progress-stripes opacity-10 z-0" />
-          
-          {/* Hover indicator */}
-          <div className="absolute inset-0 bg-primary/5 opacity-0 group-hover:opacity-100 transition-opacity" />
+            ref={progressRef}
+            onClick={handleProgressClick}
+            className="group relative w-full h-1.5 bg-muted/30 rounded-full cursor-pointer overflow-hidden transition-all duration-200 hover:h-3"
+          >
+            <div 
+              className="absolute top-0 left-0 h-full js-flow-gradient transition-all duration-300 ease-out shadow-[0_0_15px_rgba(94,154,255,0.6)] z-10" 
+              style={{ width: `${progress}%` }}
+            />
+            {/* Subtle glow effect */}
+            <div className="absolute inset-0 animate-progress-stripes opacity-10 z-0" />
+            
+            {/* Hover indicator */}
+            <div className="absolute inset-0 bg-primary/5 opacity-0 group-hover:opacity-100 transition-opacity" />
+          </div>
         </div>
         
         <div className="flex items-center justify-between gap-6">
