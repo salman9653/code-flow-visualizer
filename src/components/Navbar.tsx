@@ -49,10 +49,10 @@ export function Navbar({ showAuthButtons = true }: NavbarProps) {
         {/* Center: Navigation */}
         <div className="hidden lg:flex items-center gap-8 text-sm font-medium text-muted-foreground">
           <Link href="/" className="hover:text-primary transition-colors">Home</Link>
-          <a href="/#features" className="hover:text-primary transition-colors">Features</a>
+          <Link href="/#features" className="hover:text-primary transition-colors">Features</Link>
           <Link href="/visualizer" className="hover:text-primary transition-colors">Visualizer</Link>
-          <a href="#" className="hover:text-primary transition-colors">About</a>
-          <a href="#" className="hover:text-primary transition-colors">Pricing</a>
+          <Link href="/about" className="hover:text-primary transition-colors">About</Link>
+          <Link href="/pricing" className="hover:text-primary transition-colors">Pricing</Link>
         </div>
 
         {/* Right: Actions */}
