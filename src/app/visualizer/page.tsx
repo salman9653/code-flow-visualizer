@@ -18,7 +18,8 @@ import {
   ArrowLeft,
   FileCode,
   Flame,
-  Database
+  Database,
+  Network
 } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -28,6 +29,7 @@ import { ExecutionControls } from '@/components/ExecutionControls';
 import { AiCodeExplanationModal } from '@/components/AiCodeExplanationModal';
 import { FlameGraph } from '@/components/FlameGraph';
 import { HeapMap } from '@/components/HeapMap';
+import { NetworkSimulator } from '@/components/NetworkSimulator';
 import { generateTrace, RuntimeState, DEFAULT_SNIPPETS, Language, LANGUAGE_EXAMPLES } from '@/lib/simulator';
 import { explainTraceSteps } from '@/ai/flows/explain-trace-steps';
 import { explainFullCode, type ExplainFullCodeOutput } from '@/ai/flows/explain-full-code';
@@ -51,14 +53,19 @@ export default function VisualizerPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [theme, setTheme] = useState<'dark' | 'light' | 'system'>('dark');
   
-  // Autoplay state
   const [isAutoplaying, setIsAutoplaying] = useState(false);
   const [playbackSpeed, setPlaybackSpeed] = useState(1);
   const autoplayTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   const currentStep = trace[currentStepIndex] || null;
 
-  // Single-request AI generator for all trace steps
+  const isJsLike = ['javascript', 'typescript'].includes(language);
+  const isPython = language === 'python';
+  const isGo = language === 'go';
+  const hasEventLoop = isJsLike || isPython || isGo;
+  const hasQueues = isJsLike || isGo;
+  const hasHeap = ['cpp', 'java'].includes(language);
+
   const generateAllExplanations = useCallback(async (newTrace: RuntimeState[], sourceCode: string, lang: Language) => {
     try {
       const result = await explainTraceSteps({
@@ -92,8 +99,6 @@ export default function VisualizerPage() {
     setCurrentStepIndex(0);
     setStepExplanations({});
     setIsAutoplaying(true);
-    
-    // Call the single AI request for all steps at once
     generateAllExplanations(newTrace, code, language);
   }, [code, language, generateAllExplanations]);
 
@@ -114,7 +119,6 @@ export default function VisualizerPage() {
   const handleSeek = useCallback((step: number) => {
     if (step >= 0 && step < trace.length) {
       setCurrentStepIndex(step);
-      // Pause autoplay when seeking to avoid confusing jumps
       setIsAutoplaying(false);
     }
   }, [trace.length]);
@@ -166,7 +170,6 @@ export default function VisualizerPage() {
     setFullCodeExplanation(null);
   };
 
-  // Autoplay logic
   useEffect(() => {
     if (isAutoplaying) {
       autoplayTimerRef.current = setInterval(() => {
@@ -180,7 +183,6 @@ export default function VisualizerPage() {
     };
   }, [isAutoplaying, playbackSpeed, handleNext]);
 
-  // Keyboard Shortcuts
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (document.activeElement?.tagName === 'TEXTAREA') {
@@ -219,7 +221,6 @@ export default function VisualizerPage() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [handleRun, handleToggleAutoplay, handleNext, handlePrev, handleReset]);
 
-  // Sync theme
   useEffect(() => {
     const root = window.document.documentElement;
     if (theme === 'dark') {
@@ -245,7 +246,6 @@ export default function VisualizerPage() {
 
   return (
     <div className="h-screen bg-background flex flex-col overflow-hidden">
-      {/* Header */}
       <header className="border-b px-6 py-3 flex items-center justify-between z-40 bg-background/80 backdrop-blur-md shrink-0">
         <div className="flex items-center gap-4">
           <Link href="/">
@@ -279,7 +279,6 @@ export default function VisualizerPage() {
 
       <main className="flex-1 container max-w-[1800px] mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 overflow-hidden">
         
-        {/* LEFT COLUMN: Code Editor */}
         <div className="lg:col-span-4 h-full flex flex-col overflow-hidden">
           <VisualizerPanel 
             title="Code Editor" 
@@ -354,11 +353,9 @@ export default function VisualizerPage() {
           </VisualizerPanel>
         </div>
 
-        {/* RIGHT COLUMN: Runtime Panels */}
         <div className="lg:col-span-8 flex flex-col gap-6 h-full overflow-hidden">
           
-          {/* ROW 1: Call Stack, Event Loop, Variables */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 flex-1 min-h-0">
+          <div className={cn("grid gap-6 flex-1 min-h-0", hasEventLoop ? "grid-cols-1 md:grid-cols-3" : "grid-cols-1 md:grid-cols-2")}>
             <VisualizerPanel title="Call Stack" icon={<Layers className="w-4 h-4" />} badge="LIFO" className="h-full">
               <div className="flex flex-col-reverse gap-2 h-full justify-end">
                 {currentStep?.callStack.map((frame, i) => (
@@ -372,19 +369,21 @@ export default function VisualizerPage() {
               </div>
             </VisualizerPanel>
 
-            <VisualizerPanel title={language === 'go' ? 'Scheduler' : 'Event Loop'} icon={<RotateCcw className="w-4 h-4" />} className="h-full">
-              <div className="h-full flex flex-col items-center justify-center">
-                <div className="relative w-20 h-20 mb-4">
-                  <div className={cn("absolute inset-0 border-4 border-dashed rounded-full border-primary/20", currentStep?.eventLoopStatus !== 'Idle' && "animate-spin-slow")} />
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <RotateCcw className={cn("w-6 h-6 text-primary transition-all duration-500", currentStep?.eventLoopStatus !== 'Idle' ? "opacity-100 scale-110" : "opacity-20")} />
+            {hasEventLoop && (
+              <VisualizerPanel title={isGo ? 'Scheduler' : 'Event Loop'} icon={<RotateCcw className="w-4 h-4" />} className="h-full">
+                <div className="h-full flex flex-col items-center justify-center">
+                  <div className="relative w-20 h-20 mb-4">
+                    <div className={cn("absolute inset-0 border-4 border-dashed rounded-full border-primary/20", currentStep?.eventLoopStatus !== 'Idle' && "animate-spin-slow")} />
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <RotateCcw className={cn("w-6 h-6 text-primary transition-all duration-500", currentStep?.eventLoopStatus !== 'Idle' ? "opacity-100 scale-110" : "opacity-20")} />
+                    </div>
                   </div>
+                  <Badge variant="outline" className="text-[10px] font-bold text-primary uppercase bg-primary/5">
+                    {currentStep?.eventLoopStatus || 'Standby'}
+                  </Badge>
                 </div>
-                <Badge variant="outline" className="text-[10px] font-bold text-primary uppercase bg-primary/5">
-                  {currentStep?.eventLoopStatus || 'Standby'}
-                </Badge>
-              </div>
-            </VisualizerPanel>
+              </VisualizerPanel>
+            )}
 
             <VisualizerPanel title="Variables" icon={<Variable className="w-4 h-4" />} className="h-full">
               <div className="space-y-2">
@@ -401,63 +400,66 @@ export default function VisualizerPage() {
             </VisualizerPanel>
           </div>
 
-          {/* ROW 2: APIs, Task Queue, Microtask Queue */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 flex-1 min-h-0">
-            <VisualizerPanel title={language === 'go' ? 'Goroutines' : 'Web APIs'} icon={<Globe className="w-4 h-4" />} badge={language === 'go' ? 'Concurrent' : 'Browser'} className="h-full">
-              <div className="flex flex-col gap-2">
-                {currentStep?.webApis.map((api) => (
-                  <div key={api.id} className="bg-secondary/5 border border-secondary/20 text-secondary px-4 py-2 rounded-xl text-xs font-bold flex items-center justify-between">
-                    <span>{api.label}</span>
-                    <div className="w-2 h-2 rounded-full bg-secondary animate-pulse" />
-                  </div>
-                ))}
-                {(!currentStep || currentStep.webApis.length === 0) && (
-                  <div className="h-full flex items-center justify-center text-muted-foreground/30 text-xs italic">Idle</div>
-                )}
-              </div>
-            </VisualizerPanel>
+          {hasQueues && (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 flex-1 min-h-0">
+              <VisualizerPanel title={isGo ? 'Goroutines' : 'Web APIs'} icon={<Globe className="w-4 h-4" />} badge={isGo ? 'Concurrent' : 'Browser'} className="h-full">
+                <div className="flex flex-col gap-2">
+                  {currentStep?.webApis.map((api) => (
+                    <div key={api.id} className="bg-secondary/5 border border-secondary/20 text-secondary px-4 py-2 rounded-xl text-xs font-bold flex items-center justify-between">
+                      <span>{api.label}</span>
+                      <div className="w-2 h-2 rounded-full bg-secondary animate-pulse" />
+                    </div>
+                  ))}
+                  {(!currentStep || currentStep.webApis.length === 0) && (
+                    <div className="h-full flex items-center justify-center text-muted-foreground/30 text-xs italic">Idle</div>
+                  )}
+                </div>
+              </VisualizerPanel>
 
-            <VisualizerPanel title={language === 'go' ? 'Run Queue' : 'Task Queue'} icon={<ListOrdered className="w-4 h-4 text-purple-500" />} badge={language === 'go' ? 'GRQ' : 'Macrotask'} className="h-full">
-              <div className="flex flex-col gap-2">
-                {currentStep?.taskQueue.map((task, i) => (
-                  <div key={i} className="bg-purple-500/5 border border-purple-500/20 text-purple-500 px-3 py-2 rounded-lg text-[11px] font-bold">
-                    {task}
-                  </div>
-                ))}
-                {(!currentStep || currentStep.taskQueue.length === 0) && (
-                  <div className="h-full flex items-center justify-center text-muted-foreground/30 text-xs italic">Empty</div>
-                )}
-              </div>
-            </VisualizerPanel>
+              <VisualizerPanel title={isGo ? 'Run Queue' : 'Task Queue'} icon={<ListOrdered className="w-4 h-4 text-purple-500" />} badge={isGo ? 'GRQ' : 'Macrotask'} className="h-full">
+                <div className="flex flex-col gap-2">
+                  {currentStep?.taskQueue.map((task, i) => (
+                    <div key={i} className="bg-purple-500/5 border border-purple-500/20 text-purple-500 px-3 py-2 rounded-lg text-[11px] font-bold">
+                      {task}
+                    </div>
+                  ))}
+                  {(!currentStep || currentStep.taskQueue.length === 0) && (
+                    <div className="h-full flex items-center justify-center text-muted-foreground/30 text-xs italic">Empty</div>
+                  )}
+                </div>
+              </VisualizerPanel>
 
-            <VisualizerPanel title="Microtask Queue" icon={<Zap className="w-4 h-4 text-amber-500" />} badge="Priority" className="h-full">
-              <div className="flex flex-col gap-2">
-                {currentStep?.microtaskQueue.map((task, i) => (
-                  <div key={i} className="bg-amber-500/5 border border-amber-500/20 text-amber-500 px-3 py-2 rounded-lg text-[11px] font-bold">
-                    {task}
-                  </div>
-                ))}
-                {(!currentStep || currentStep.microtaskQueue.length === 0) && (
-                  <div className="h-full flex items-center justify-center text-muted-foreground/30 text-xs italic">Empty</div>
-                )}
-              </div>
-            </VisualizerPanel>
-          </div>
+              <VisualizerPanel title="Microtask Queue" icon={<Zap className="w-4 h-4 text-amber-500" />} badge="Priority" className="h-full">
+                <div className="flex flex-col gap-2">
+                  {currentStep?.microtaskQueue.map((task, i) => (
+                    <div key={i} className="bg-amber-500/5 border border-amber-500/20 text-amber-500 px-3 py-2 rounded-lg text-[11px] font-bold">
+                      {task}
+                    </div>
+                  ))}
+                  {(!currentStep || currentStep.microtaskQueue.length === 0) && (
+                    <div className="h-full flex items-center justify-center text-muted-foreground/30 text-xs italic">Empty</div>
+                  )}
+                </div>
+              </VisualizerPanel>
+            </div>
+          )}
 
-          {/* ROW 3: Flame Graph / Heap Map, Step AI Explanation, Console Output */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 flex-1 min-h-0">
             <VisualizerPanel 
-              title={language === 'cpp' || language === 'java' ? 'Memory & Analysis' : 'Execution Graph'} 
+              title="Analysis & Insights" 
               icon={<Database className="w-4 h-4 text-orange-500" />} 
               className="h-full"
             >
-              <Tabs defaultValue="flame" className="h-full flex flex-col">
-                <TabsList className="grid w-full grid-cols-2 h-8 bg-muted/20">
+              <Tabs defaultValue={hasHeap ? "heap" : "flame"} className="h-full flex flex-col">
+                <TabsList className="grid w-full grid-cols-3 h-8 bg-muted/20">
                   <TabsTrigger value="flame" className="text-[10px] font-bold gap-1.5 uppercase">
                     <Flame className="w-3 h-3" /> Flame
                   </TabsTrigger>
                   <TabsTrigger value="heap" className="text-[10px] font-bold gap-1.5 uppercase">
                     <Database className="w-3 h-3" /> Heap
+                  </TabsTrigger>
+                  <TabsTrigger value="network" className="text-[10px] font-bold gap-1.5 uppercase">
+                    <Network className="w-3 h-3" /> Network
                   </TabsTrigger>
                 </TabsList>
                 <TabsContent value="flame" className="flex-1 min-h-0 mt-4 overflow-hidden">
@@ -465,6 +467,9 @@ export default function VisualizerPage() {
                 </TabsContent>
                 <TabsContent value="heap" className="flex-1 min-h-0 mt-4 overflow-hidden">
                   <HeapMap currentStep={currentStep} />
+                </TabsContent>
+                <TabsContent value="network" className="flex-1 min-h-0 mt-4 overflow-hidden">
+                  <NetworkSimulator currentStep={currentStep} />
                 </TabsContent>
               </Tabs>
             </VisualizerPanel>
@@ -497,7 +502,6 @@ export default function VisualizerPage() {
         </div>
       </main>
 
-      {/* Execution Controls */}
       <ExecutionControls 
         currentStep={currentStepIndex}
         totalSteps={trace.length}

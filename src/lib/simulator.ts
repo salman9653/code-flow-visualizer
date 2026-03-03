@@ -7,6 +7,14 @@ export type HeapBlock = {
   status: 'active' | 'leaked' | 'freed';
 };
 
+export type NetworkRequest = {
+  id: string;
+  url: string;
+  method: string;
+  status: 'pending' | 'resolving' | 'completed';
+  progress: number;
+};
+
 export type RuntimeState = {
   lineNumber: number;
   lineContent: string;
@@ -17,6 +25,7 @@ export type RuntimeState = {
   console: string[];
   variables: Record<string, string>;
   heap: HeapBlock[];
+  network: NetworkRequest[];
   eventLoopStatus: string;
   description: string;
 };
@@ -29,6 +38,18 @@ export interface CodeExample {
 
 export const LANGUAGE_EXAMPLES: Record<Language, CodeExample[]> = {
   javascript: [
+    {
+      id: 'js-network',
+      label: 'Fetch & Network I/O',
+      code: `console.log("Requesting data...");
+
+fetch("https://api.codeflow.dev/v1/user")
+  .then(response => {
+    console.log("Response received!");
+  });
+
+console.log("Continuing execution...");`
+    },
     {
       id: 'js-event-loop',
       label: 'Event Loop & Promises',
@@ -288,13 +309,61 @@ function generateJsTrace(lines: string[]): RuntimeState[] {
     console: [],
     variables: {},
     heap: [],
+    network: [],
     eventLoopStatus: 'Idle',
     description: '',
     ...overrides,
   });
 
-  // Heuristic trace generation for standard patterns
-  if (lines.some(l => l.includes('setTimeout'))) {
+  if (lines.some(l => l.includes('fetch'))) {
+    trace.push(createState({ lineNumber: 1, lineContent: lines[0] || '', description: 'Program starts. main() pushed to stack.' }));
+    trace.push(createState({ lineNumber: 1, lineContent: lines[0] || '', callStack: ['main()', 'console.log("Req...")'], description: 'Calling console.log.' }));
+    trace.push(createState({ lineNumber: 1, lineContent: lines[0] || '', console: ['Requesting data...'], description: 'Log printed.' }));
+    trace.push(createState({ lineNumber: 3, lineContent: lines[2] || '', callStack: ['main()', 'fetch(...)'], description: 'fetch() initiated. It leaves the JS thread.' }));
+    trace.push(createState({ 
+      lineNumber: 3, 
+      lineContent: lines[2] || '', 
+      webApis: [{ id: 'f1', label: 'Network Request' }], 
+      network: [{ id: 'f1', url: 'api.codeflow.dev', method: 'GET', status: 'pending', progress: 10 }],
+      description: 'Request sent to Web API environment.' 
+    }));
+    trace.push(createState({ 
+      lineNumber: 8, 
+      lineContent: lines[7] || '', 
+      callStack: ['main()', 'console.log("Cont...")'], 
+      network: [{ id: 'f1', url: 'api.codeflow.dev', method: 'GET', status: 'pending', progress: 40 }],
+      console: ['Requesting data...'],
+      description: 'JS execution continues while network I/O is off-thread.' 
+    }));
+    trace.push(createState({ 
+      lineNumber: 8, 
+      lineContent: lines[7] || '', 
+      console: ['Requesting data...', 'Continuing execution...'], 
+      network: [{ id: 'f1', url: 'api.codeflow.dev', method: 'GET', status: 'resolving', progress: 70 }],
+      description: 'Main script ends. Call stack is now empty.' 
+    }));
+    trace.push(createState({ 
+      lineNumber: 4, 
+      lineContent: lines[3] || '', 
+      network: [{ id: 'f1', url: 'api.codeflow.dev', method: 'GET', status: 'completed', progress: 100 }],
+      microtaskQueue: ['fetch.then() callback'],
+      description: 'Network response received. Callback queued in Microtask Queue.' 
+    }));
+    trace.push(createState({ 
+      lineNumber: 4, 
+      lineContent: lines[3] || '', 
+      callStack: ['fetch callback'], 
+      eventLoopStatus: 'Microtasks',
+      console: ['Requesting data...', 'Continuing execution...'],
+      description: 'Event Loop picks callback from Microtask Queue.' 
+    }));
+    trace.push(createState({ 
+      lineNumber: 5, 
+      lineContent: lines[4] || '', 
+      console: ['Requesting data...', 'Continuing execution...', 'Response received!'],
+      description: 'Callback executed. Final output logged.' 
+    }));
+  } else if (lines.some(l => l.includes('setTimeout'))) {
     trace.push(createState({ lineNumber: 1, lineContent: lines[0] || '', description: 'Program starts. main() pushed to stack.' }));
     trace.push(createState({ lineNumber: 1, lineContent: lines[0] || '', callStack: ['main()', 'console.log("Start")'], description: 'Calling console.log.' }));
     trace.push(createState({ lineNumber: 1, lineContent: lines[0] || '', console: ['Start'], description: '"Start" printed.' }));
@@ -321,7 +390,6 @@ function generateJsTrace(lines: string[]): RuntimeState[] {
     trace.push(createState({ lineNumber: 4, lineContent: lines[3] || '', callStack: ['main() resumed'], console: ['Start', 'A', 'End'], description: 'Microtask queue triggers, resuming main().' }));
     trace.push(createState({ lineNumber: 4, lineContent: lines[3] || '', console: ['Start', 'A', 'End', 'B'], description: '"B" logged after await.' }));
   } else {
-    // Simple fallback for other JS code
     trace.push(createState({ lineNumber: 1, lineContent: lines[0] || '', description: 'Initializing program execution.' }));
     trace.push(createState({ lineNumber: lines.length, lineContent: lines[lines.length - 1] || '', description: 'Processing script lines synchronously.' }));
     const lastLine = lines.findIndex(l => l.includes('console.log'));
@@ -345,6 +413,7 @@ function generatePythonTrace(lines: string[]): RuntimeState[] {
     console: [],
     variables: {},
     heap: [],
+    network: [],
     eventLoopStatus: 'Idle',
     description: '',
     ...overrides,
@@ -382,6 +451,7 @@ function generateJavaTrace(lines: string[]): RuntimeState[] {
     console: [],
     variables: {},
     heap: [],
+    network: [],
     eventLoopStatus: 'N/A',
     description: '',
     ...overrides,
@@ -394,7 +464,6 @@ function generateJavaTrace(lines: string[]): RuntimeState[] {
     trace.push(createState({ lineNumber: mainLine + 2, lineContent: lines[mainLine + 1] || '', console: ['Start'], description: 'System.out.println executed.' }));
     trace.push(createState({ lineNumber: mainLine + 3, lineContent: lines[mainLine + 2] || '', callStack: ['main', 'Main.main()', 'doWork()'], description: 'doWork() method pushed to stack.' }));
   } else {
-    // Generic object creation for Java examples
     trace.push(createState({ 
       lineNumber: mainLine + 1, 
       lineContent: lines[mainLine] || '', 
@@ -418,6 +487,7 @@ function generateCppTrace(lines: string[]): RuntimeState[] {
     console: [],
     variables: {},
     heap: [],
+    network: [],
     eventLoopStatus: 'N/A',
     description: '',
     ...overrides,
@@ -469,6 +539,7 @@ function generateGoTrace(lines: string[]): RuntimeState[] {
     console: [],
     variables: {},
     heap: [],
+    network: [],
     eventLoopStatus: 'Scheduler',
     description: '',
     ...overrides,
