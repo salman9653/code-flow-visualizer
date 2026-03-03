@@ -32,6 +32,7 @@ const narrateStepFlow = ai.defineFlow(
         responseModalities: ['AUDIO'],
         speechConfig: {
           voiceConfig: {
+            // Using Algenib which is a high-quality neutral-to-warm voice
             prebuiltVoiceConfig: { voiceName: 'Algenib' },
           },
         },
