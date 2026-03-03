@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useMemo } from 'react';
@@ -18,20 +17,21 @@ export function FlameGraph({ trace, currentStepIndex, onSeek }: FlameGraphProps)
   }, [trace]);
 
   // Generate color based on function name
-  const getFuncColor = (name: string) => {
+  const getFuncColor = (name: string, isActive: boolean) => {
     const colors = [
-      'bg-primary/40 border-primary/60 text-primary',
-      'bg-secondary/40 border-secondary/60 text-secondary',
-      'bg-amber-500/40 border-amber-500/60 text-amber-500',
-      'bg-emerald-500/40 border-emerald-500/60 text-emerald-500',
-      'bg-purple-500/40 border-purple-500/60 text-purple-500',
-      'bg-rose-500/40 border-rose-500/60 text-rose-500',
+      { bg: 'bg-primary/40', border: 'border-primary/60', text: 'text-primary', active: 'bg-primary shadow-[0_-4px_15px_rgba(94,154,255,0.4)]' },
+      { bg: 'bg-secondary/40', border: 'border-secondary/60', text: 'text-secondary', active: 'bg-secondary shadow-[0_-4px_15px_rgba(127,117,240,0.4)]' },
+      { bg: 'bg-amber-500/40', border: 'border-amber-500/60', text: 'text-amber-500', active: 'bg-amber-500 shadow-[0_-4px_15px_rgba(245,158,11,0.4)]' },
+      { bg: 'bg-emerald-500/40', border: 'border-emerald-500/60', text: 'text-emerald-500', active: 'bg-emerald-500 shadow-[0_-4px_15px_rgba(16,185,129,0.4)]' },
+      { bg: 'bg-purple-500/40', border: 'border-purple-500/60', text: 'text-purple-500', active: 'bg-purple-500 shadow-[0_-4px_15px_rgba(168,85,247,0.4)]' },
+      { bg: 'bg-rose-500/40', border: 'border-rose-500/60', text: 'text-rose-500', active: 'bg-rose-500 shadow-[0_-4px_15px_rgba(244,63,94,0.4)]' },
     ];
     let hash = 0;
     for (let i = 0; i < name.length; i++) {
       hash = name.charCodeAt(i) + ((hash << 5) - hash);
     }
-    return colors[Math.abs(hash) % colors.length];
+    const color = colors[Math.abs(hash) % colors.length];
+    return isActive ? color.active : `${color.bg} ${color.border}`;
   };
 
   if (trace.length === 0) {
@@ -44,14 +44,14 @@ export function FlameGraph({ trace, currentStepIndex, onSeek }: FlameGraphProps)
 
   return (
     <div className="h-full flex flex-col gap-2">
-      <div className="flex-1 relative overflow-x-auto scrollbar-hide flex items-end gap-0.5 min-h-[120px]">
+      <div className="flex-1 relative overflow-x-auto scrollbar-hide flex items-end gap-1.5 min-h-[120px] pb-1">
         {trace.map((step, stepIdx) => (
           <div
             key={stepIdx}
             onClick={() => onSeek(stepIdx)}
             className={cn(
-              "flex-1 min-w-[12px] flex flex-col-reverse cursor-pointer transition-all hover:opacity-100",
-              currentStepIndex === stepIdx ? "opacity-100" : "opacity-40"
+              "flex-1 min-w-[14px] flex flex-col-reverse cursor-pointer transition-all hover:opacity-100",
+              currentStepIndex === stepIdx ? "opacity-100" : "opacity-30"
             )}
             style={{ height: '100%' }}
           >
@@ -59,9 +59,9 @@ export function FlameGraph({ trace, currentStepIndex, onSeek }: FlameGraphProps)
               <div
                 key={depthIdx}
                 className={cn(
-                  "w-full border-t border-x rounded-t-sm transition-all relative group",
-                  getFuncColor(frame),
-                  currentStepIndex === stepIdx && "shadow-[0_0_10px_rgba(94,154,255,0.4)] z-10"
+                  "w-full border-t border-x rounded-t-[18px] transition-all relative group mb-[-1px]",
+                  getFuncColor(frame, currentStepIndex === stepIdx),
+                  currentStepIndex === stepIdx && "z-10"
                 )}
                 style={{ 
                   height: `${100 / (maxDepth + 1)}%`,
@@ -77,11 +77,11 @@ export function FlameGraph({ trace, currentStepIndex, onSeek }: FlameGraphProps)
         ))}
       </div>
       
-      <div className="flex items-center justify-between text-[9px] font-black uppercase tracking-widest text-muted-foreground/40 mt-1">
-        <span>Start</span>
+      <div className="flex items-center justify-between text-[9px] font-black uppercase tracking-widest text-muted-foreground/40 mt-1 px-1">
+        <span>Timeline Start</span>
         <div className="flex items-center gap-2">
           <div className="w-2 h-2 rounded-full bg-primary/40" />
-          <span>Execution Timeline</span>
+          <span>Execution Path</span>
         </div>
         <span>End</span>
       </div>

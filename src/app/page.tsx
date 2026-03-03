@@ -55,9 +55,9 @@ export default function LandingPage() {
 
           <div className="container mx-auto px-6 text-center">
             <div className="inline-flex items-center gap-2 mb-10 p-1.5 pr-6 rounded-full border border-primary/20 bg-primary/5 group hover:border-primary/40 transition-all cursor-default">
-              <Badge className="rounded-full px-4 py-1 js-flow-gradient border-none text-white font-black text-[10px] tracking-widest uppercase">NEW</Badge>
+              <Badge className="rounded-full px-4 py-1 js-flow-gradient border-none text-white font-black text-[10px] tracking-widest uppercase">PRO</Badge>
               <span className="text-xs font-black uppercase tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary">
-                AI "What If?" Analysis & Narration v2.0
+                Interactive JS Runtime & Event Loop Visualizer
               </span>
             </div>
             
