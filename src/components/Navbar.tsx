@@ -24,6 +24,7 @@ interface NavbarProps {
 
 export function Navbar({ showAuthButtons = true }: NavbarProps) {
   const [theme, setTheme] = useState<'dark' | 'light' | 'system'>('dark');
+  const [activeHash, setActiveHash] = useState('');
   const pathname = usePathname();
 
   useEffect(() => {
@@ -38,6 +39,19 @@ export function Navbar({ showAuthButtons = true }: NavbarProps) {
     }
   }, [theme]);
 
+  // Handle hash changes for the "Features" link active state
+  useEffect(() => {
+    const handleHashChange = () => {
+      setActiveHash(window.location.hash);
+    };
+
+    // Initialize
+    handleHashChange();
+
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, []);
+
   const navLinks = [
     { href: '/', label: 'Home' },
     { href: '/#features', label: 'Features' },
@@ -47,19 +61,26 @@ export function Navbar({ showAuthButtons = true }: NavbarProps) {
   ];
 
   const isActive = (href: string) => {
-    if (href.startsWith('/#')) return false; // Handle fragment links separately if needed
-    return pathname === href;
+    // If it's a hash link, check if we are on the right path AND the hash matches
+    if (href.includes('#')) {
+      const [path, hash] = href.split('#');
+      // If we are on the root path and the hash matches, or if we are navigating to the hash
+      return pathname === path && activeHash === `#${hash}`;
+    }
+    
+    // Normal path matching
+    return pathname === href && activeHash === '';
   };
 
   return (
-    <nav className="border-b bg-background/60 backdrop-blur-xl sticky top-0 z-[100] w-full transition-all duration-300">
+    <nav className="sticky top-0 z-[100] w-full border-b bg-background/60 backdrop-blur-xl transition-all duration-300">
       <div className="container mx-auto px-6 h-16 flex items-center justify-between">
         {/* Left: Brand */}
-        <Link href="/" className="flex items-center gap-2 group">
+        <Link href="/" className="flex items-center gap-2 group shrink-0">
           <div className="w-8 h-8 js-flow-gradient rounded-lg flex items-center justify-center text-white shadow-lg shadow-primary/20 group-hover:scale-105 transition-transform">
             <Zap className="w-5 h-5 fill-current" />
           </div>
-          <span className="text-xl font-bold tracking-tight">CodeFlow <span className="text-primary">Visualizer</span></span>
+          <span className="text-xl font-bold tracking-tight hidden xs:inline-block">CodeFlow <span className="text-primary">Visualizer</span></span>
         </Link>
         
         {/* Center: Navigation */}
