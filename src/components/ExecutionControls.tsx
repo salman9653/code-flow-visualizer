@@ -7,7 +7,8 @@ import {
   Pause, 
   RotateCcw, 
   Zap,
-  Keyboard
+  Keyboard,
+  Mic2
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
@@ -32,6 +33,8 @@ interface ExecutionControlsProps {
   onToggleAutoplay: () => void;
   playbackSpeed: number;
   onSpeedChange: (speed: string) => void;
+  isNarrating?: boolean;
+  onToggleNarration?: () => void;
 }
 
 export function ExecutionControls({
@@ -47,7 +50,9 @@ export function ExecutionControls({
   isAutoplaying,
   onToggleAutoplay,
   playbackSpeed,
-  onSpeedChange
+  onSpeedChange,
+  isNarrating,
+  onToggleNarration
 }: ExecutionControlsProps) {
   const progressRef = useRef<HTMLDivElement>(null);
   const progress = totalSteps > 1 ? (currentStep / (totalSteps - 1)) * 100 : 0;
@@ -129,13 +134,13 @@ export function ExecutionControls({
               disabled={!isExecuting || (totalSteps > 0 && currentStep >= totalSteps - 1)}
               className={cn(
                 "rounded-full w-12 h-12 border-2 transition-all duration-300",
-                isAutoplaying 
+                isAutoplaying && !isNarrating
                   ? "border-primary bg-primary/10 text-primary shadow-[0_0_15px_rgba(94,154,255,0.3)]" 
                   : "border-muted-foreground/20 text-muted-foreground hover:border-primary/50"
               )}
               title="Autoplay (Space)"
             >
-              {isAutoplaying ? <Pause className="w-6 h-6 fill-current" /> : <Play className="w-6 h-6 ml-0.5 fill-current" />}
+              {isAutoplaying && !isNarrating ? <Pause className="w-6 h-6 fill-current" /> : <Play className="w-6 h-6 ml-0.5 fill-current" />}
             </Button>
 
             <Button 
@@ -150,8 +155,8 @@ export function ExecutionControls({
             </Button>
           </div>
 
-          {/* RIGHT: Speed & Primary AI Explain */}
-          <div className="flex items-center gap-4">
+          {/* RIGHT: Speed & Primary AI Actions */}
+          <div className="flex items-center gap-3">
             <div className="flex items-center gap-2 pr-4 border-r border-border/50">
               <span className="text-[10px] text-muted-foreground uppercase font-black tracking-widest">Speed</span>
               <Select value={playbackSpeed.toString()} onValueChange={onSpeedChange}>
@@ -167,6 +172,19 @@ export function ExecutionControls({
                 </SelectContent>
               </Select>
             </div>
+
+            <Button 
+              onClick={onToggleNarration}
+              className={cn(
+                "h-11 px-6 rounded-xl font-bold gap-2 transition-all shadow-lg border-none group",
+                isNarrating 
+                  ? "bg-secondary text-white shadow-secondary/20" 
+                  : "bg-muted/20 text-muted-foreground hover:bg-muted/30"
+              )}
+            >
+              <Mic2 className={cn("w-4 h-4", isNarrating && "animate-pulse")} />
+              AI NARRATION
+            </Button>
 
             <Button 
               onClick={onExplainCode}

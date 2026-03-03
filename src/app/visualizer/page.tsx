@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
@@ -20,7 +19,9 @@ import {
   FileCode,
   Flame,
   Database,
-  Network
+  Network,
+  Mic2,
+  Volume2
 } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -34,6 +35,7 @@ import { NetworkSimulator } from '@/components/NetworkSimulator';
 import { generateTrace, RuntimeState, DEFAULT_SNIPPETS, Language, LANGUAGE_EXAMPLES } from '@/lib/simulator';
 import { explainTraceSteps } from '@/ai/flows/explain-trace-steps';
 import { explainFullCode, type ExplainFullCodeOutput } from '@/ai/flows/explain-full-code';
+import { narrateStep } from '@/ai/flows/narrate-step';
 import { cn } from '@/lib/utils';
 import { 
   DropdownMenu,
@@ -57,14 +59,16 @@ export default function VisualizerPage() {
   const [playbackSpeed, setPlaybackSpeed] = useState(1);
   const autoplayTimerRef = useRef<NodeJS.Timeout | null>(null);
 
+  // AI Narration State
+  const [isNarrating, setIsNarrating] = useState(false);
+  const [isAudioLoading, setIsAudioLoading] = useState(false);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
   const currentStep = trace[currentStepIndex] || null;
 
   const isJsLike = ['javascript', 'typescript'].includes(language);
   const isPython = language === 'python';
   const isGo = language === 'go';
-  const hasEventLoop = isJsLike || isPython || isGo;
-  const hasQueues = isJsLike || isGo;
-  const hasHeap = ['cpp', 'java'].includes(language);
 
   const generateAllExplanations = useCallback(async (newTrace: RuntimeState[], sourceCode: string, lang: Language) => {
     try {
@@ -107,6 +111,7 @@ export default function VisualizerPage() {
       setCurrentStepIndex(prev => prev + 1);
     } else {
       setIsAutoplaying(false);
+      setIsNarrating(false);
     }
   }, [currentStepIndex, trace.length]);
 
@@ -120,6 +125,7 @@ export default function VisualizerPage() {
     if (step >= 0 && step < trace.length) {
       setCurrentStepIndex(step);
       setIsAutoplaying(false);
+      setIsNarrating(false);
     }
   }, [trace.length]);
 
@@ -128,6 +134,11 @@ export default function VisualizerPage() {
     setCurrentStepIndex(-1);
     setStepExplanations({});
     setIsAutoplaying(false);
+    setIsNarrating(false);
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+    }
   }, []);
 
   const handleToggleAutoplay = useCallback(() => {
@@ -139,7 +150,48 @@ export default function VisualizerPage() {
       setCurrentStepIndex(0);
     }
     setIsAutoplaying(prev => !prev);
-  }, [isAutoplaying, currentStepIndex, trace.length, handleRun]);
+    setIsNarrating(false);
+  }, [currentStepIndex, trace.length, handleRun]);
+
+  const handleToggleNarration = useCallback(() => {
+    if (trace.length === 0) {
+      handleRun();
+    }
+    setIsNarrating(prev => !prev);
+    setIsAutoplaying(false);
+  }, [trace.length, handleRun]);
+
+  // Audio Narration Logic
+  useEffect(() => {
+    if (!isNarrating || currentStepIndex === -1) {
+      if (audioRef.current) audioRef.current.pause();
+      return;
+    }
+
+    const playStepAudio = async () => {
+      const explanation = stepExplanations[currentStepIndex] || currentStep?.description;
+      if (!explanation) return;
+
+      setIsAudioLoading(true);
+      try {
+        const { media } = await narrateStep(explanation);
+        if (audioRef.current) {
+          audioRef.current.src = media;
+          audioRef.current.onended = () => {
+            if (isNarrating) handleNext();
+          };
+          audioRef.current.play();
+        }
+      } catch (error) {
+        console.error("Narration error:", error);
+        setIsNarrating(false);
+      } finally {
+        setIsAudioLoading(false);
+      }
+    };
+
+    playStepAudio();
+  }, [isNarrating, currentStepIndex, stepExplanations, currentStep?.description, handleNext]);
 
   const handleExplainFullCode = async () => {
     setIsModalOpen(true);
@@ -171,7 +223,7 @@ export default function VisualizerPage() {
   };
 
   useEffect(() => {
-    if (isAutoplaying) {
+    if (isAutoplaying && !isNarrating) {
       autoplayTimerRef.current = setInterval(() => {
         handleNext();
       }, playbackSpeed * 1000);
@@ -181,7 +233,7 @@ export default function VisualizerPage() {
     return () => {
       if (autoplayTimerRef.current) clearInterval(autoplayTimerRef.current);
     };
-  }, [isAutoplaying, playbackSpeed, handleNext]);
+  }, [isAutoplaying, isNarrating, playbackSpeed, handleNext]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -462,7 +514,12 @@ export default function VisualizerPage() {
           {/* ROW 4: AI & CONSOLE (EQUAL WIDTH) */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 flex-1 overflow-hidden min-h-0">
             <VisualizerPanel title="Step AI Explanation" icon={<Info className="w-4 h-4" />} className="h-full">
-              <div className="text-[11px] text-foreground leading-relaxed whitespace-pre-wrap font-medium">
+              <div className="text-[11px] text-foreground leading-relaxed whitespace-pre-wrap font-medium flex flex-col h-full">
+                {isAudioLoading && (
+                  <div className="flex items-center gap-2 mb-2 text-primary font-bold animate-pulse">
+                    <Volume2 className="w-3 h-3" /> AI is thinking...
+                  </div>
+                )}
                 {stepExplanations[currentStepIndex] || currentStep?.description || (
                   <div className="flex flex-col items-center justify-center h-full opacity-30 italic">
                     <Zap className="w-4 h-4 mb-1" />
@@ -504,6 +561,8 @@ export default function VisualizerPage() {
         onToggleAutoplay={handleToggleAutoplay}
         playbackSpeed={playbackSpeed}
         onSpeedChange={(val) => setPlaybackSpeed(parseFloat(val))}
+        isNarrating={isNarrating}
+        onToggleNarration={handleToggleNarration}
       />
 
       <AiCodeExplanationModal 
@@ -512,6 +571,9 @@ export default function VisualizerPage() {
         explanation={fullCodeExplanation}
         isLoading={isExplainingFullCode}
       />
+
+      {/* Hidden Audio element for TTS */}
+      <audio ref={audioRef} className="hidden" />
     </div>
   );
 }
