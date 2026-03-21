@@ -1,4 +1,4 @@
-# CodeFlow Visualizer v2.0 🚀
+# CodeFlow Visualizer🚀
 
 **CodeFlow Visualizer** is a high-performance, interactive programming runtime simulator designed to help developers visualize exactly how code executes across different languages. Now powered by **Gemini 2.5**, it features a fully interactive "Teacher Mode", hypothetical "What If?" analysis, and deep architectural insights.
 
